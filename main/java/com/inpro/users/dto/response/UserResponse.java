@@ -1,10 +1,16 @@
 package com.inpro.users.dto.response;
 
-import com.inpro.users.domain.enums.UserStatus;
+import com.inpro.users.domain.enums.UserType;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record UserResponse(
-        Long id,
-        String email,
+        UUID id,
         String name,
-        UserStatus status
+        String email,
+        String login,
+        String address,
+        UserType userType,
+        LocalDateTime lastModifiedAt
 ) { }
