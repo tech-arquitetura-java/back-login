@@ -1,7 +1,6 @@
 package com.inpro.users.dto.response;
 
 import com.inpro.users.domain.enums.UserType;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
