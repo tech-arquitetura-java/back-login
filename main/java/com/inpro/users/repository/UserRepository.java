@@ -1,17 +1,21 @@
 package com.inpro.users.repository;
 
-import com.inpro.users.repository.entity.UserEntity;
+import com.inpro.users.domain.model.User;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public interface UserRepository extends JpaRepository<UserEntity, UUID> {
+public interface UserRepository {
+
+    User save(User user);
+
+    Optional<User> findByEmail(String email);
+
+    Optional<User> findById(UUID id);
+
+    List<User> findAll();
 
     boolean existsByEmail(String email);
 
     boolean existsByLogin(String login);
-
-    Optional<UserEntity> findByEmail(String email);
 }
