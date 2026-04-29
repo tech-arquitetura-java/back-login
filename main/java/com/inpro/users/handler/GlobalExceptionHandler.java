@@ -1,6 +1,7 @@
 package com.inpro.users.handler;
 
 import com.inpro.users.domain.exception.DomainException;
+import com.inpro.users.domain.exception.EmailAlreadyExistsException;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
 import com.inpro.users.dto.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(ex.getMessage(), "DOMAIN_ERROR"));
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> emailAlreadyExists(EmailAlreadyExistsException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(ex.getMessage(), "EMAIL_ALREADY_EXISTS"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
