@@ -1,14 +1,40 @@
 package com.inpro.users.mapper;
 
 import com.inpro.users.domain.model.User;
+import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponse;
+import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.repository.entity.UserEntity;
-import org.springframework.stereotype.Component;
 
-@Component
-public class UserMapper {
+public final class UserMapper {
 
-    public UserEntity toEntity(User domain) {
+    private UserMapper() {
+    }
+
+    public static User toEntity(UserRequestDTO dto) {
+        return new User(
+                dto.getName(),
+                dto.getEmail(),
+                dto.getLogin(),
+                dto.getPassword(),
+                dto.getAddress(),
+                dto.getUserType()
+        );
+    }
+
+    public static UserResponseDTO toResponse(User user) {
+        UserResponseDTO dto = new UserResponseDTO();
+        dto.setId(user.getId());
+        dto.setName(user.getName());
+        dto.setEmail(user.getEmail());
+        dto.setLogin(user.getLogin());
+        dto.setAddress(user.getAddress());
+        dto.setUserType(user.getUserType());
+        dto.setLastModifiedAt(user.getLastModifiedAt());
+        return dto;
+    }
+
+    public static UserEntity toEntity(User domain) {
         UserEntity entity = new UserEntity();
         entity.setId(domain.getId());
         entity.setName(domain.getName());
@@ -21,7 +47,7 @@ public class UserMapper {
         return entity;
     }
 
-    public User toDomain(UserEntity entity) {
+    public static User toDomain(UserEntity entity) {
         return User.restore(
                 entity.getId(),
                 entity.getName(),
@@ -34,7 +60,7 @@ public class UserMapper {
         );
     }
 
-    public UserResponse toResponse(User domain) {
+    public static UserResponse toRecord(User domain) {
         return new UserResponse(
                 domain.getId(),
                 domain.getName(),
