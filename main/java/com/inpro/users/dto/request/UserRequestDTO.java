@@ -3,24 +3,27 @@ package com.inpro.users.dto.request;
 import com.inpro.users.domain.enums.UserType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class UserRequestDTO {
 
-    @NotBlank
+    @NotBlank(message = "Nome é obrigatório")
     private String name;
 
-    @Email
-    @NotBlank
+    @NotBlank(message = "E-mail é obrigatório")
+    @Email(message = "E-mail inválido")
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "Login é obrigatório")
     private String login;
 
-    @NotBlank
+    @NotBlank(message = "Senha é obrigatória")
     private String password;
 
+    @NotBlank(message = "Endereço é obrigatório")
     private String address;
 
+    @NotNull(message = "Tipo de utilizador é obrigatório")
     private UserType userType;
 
     public String getName() {
