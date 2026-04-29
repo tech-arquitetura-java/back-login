@@ -9,6 +9,7 @@ import com.inpro.users.mapper.UserMapper;
 import com.inpro.users.repository.UserRepository;
 import com.inpro.users.service.UserService;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,12 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -44,16 +43,16 @@ public class UserServiceImpl implements UserService {
                 request.address(),
                 request.userType()
         );
-        var saved = userRepository.save(userMapper.toEntity(user));
-        return userMapper.toResponse(userMapper.toDomain(saved));
+        var saved = userRepository.save(UserMapper.toEntity(user));
+        return UserMapper.toRecord(UserMapper.toDomain(saved));
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserResponse getById(UUID id) {
         return userRepository.findById(id)
-                .map(userMapper::toDomain)
-                .map(userMapper::toResponse)
+                .map(UserMapper::toDomain)
+                .map(UserMapper::toRecord)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilizador não encontrado"));
     }
 
@@ -61,8 +60,8 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public List<UserResponse> listAll() {
         return userRepository.findAll().stream()
-                .map(userMapper::toDomain)
-                .map(userMapper::toResponse)
+                .map(UserMapper::toDomain)
+                .map(UserMapper::toRecord)
                 .toList();
     }
 }
