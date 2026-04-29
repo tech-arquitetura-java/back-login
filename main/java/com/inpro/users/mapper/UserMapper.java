@@ -11,12 +11,12 @@ public final class UserMapper {
     private UserMapper() {
     }
 
-    public static User toEntity(UserRequestDTO dto) {
+    public static User toEntity(UserRequestDTO dto, String encodedPassword) {
         return new User(
                 dto.getName(),
                 dto.getEmail(),
                 dto.getLogin(),
-                dto.getPassword(),
+                encodedPassword,
                 dto.getAddress(),
                 dto.getUserType()
         );
