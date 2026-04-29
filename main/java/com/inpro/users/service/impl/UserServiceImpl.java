@@ -43,15 +43,14 @@ public class UserServiceImpl implements UserService {
                 request.address(),
                 request.userType()
         );
-        var saved = userRepository.save(UserMapper.toEntity(user));
-        return UserMapper.toRecord(UserMapper.toDomain(saved));
+        User saved = userRepository.save(user);
+        return UserMapper.toRecord(saved);
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserResponse getById(UUID id) {
         return userRepository.findById(id)
-                .map(UserMapper::toDomain)
                 .map(UserMapper::toRecord)
                 .orElseThrow(() -> new ResourceNotFoundException("Utilizador não encontrado"));
     }
@@ -60,7 +59,6 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public List<UserResponse> listAll() {
         return userRepository.findAll().stream()
-                .map(UserMapper::toDomain)
                 .map(UserMapper::toRecord)
                 .toList();
     }
