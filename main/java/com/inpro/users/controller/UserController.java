@@ -4,26 +4,20 @@ import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/users")
+@RequestMapping("/users")
 public class UserController {
 
-    private final UserService userService;
+    private final UserService service;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
+    public UserController(UserService service) {
+        this.service = service;
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     public UserResponseDTO create(@RequestBody @Valid UserRequestDTO request) {
-        return userService.createUser(request);
+        return service.createUser(request);
     }
 }
