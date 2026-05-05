@@ -73,6 +73,12 @@ public class UserServiceImpl implements UserService {
         repository.save(user);
     }
 
+    @Override
+    public void deleteUser(UUID id) {
+        findExistingUser(id);
+        repository.deleteById(id);
+    }
+
     private void validateNewPassword(String newPassword, String currentPasswordHash) {
         List<String> violations = new ArrayList<>();
 
