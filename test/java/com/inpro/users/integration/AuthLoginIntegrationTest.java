@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inpro.users.domain.enums.UserType;
-import com.inpro.users.dto.request.LoginRequest;
+import com.inpro.users.dto.v1.request.LoginRequest;
 import com.inpro.users.repository.JpaUserRepository;
 import com.inpro.users.repository.entity.UserEntity;
 import com.inpro.users.util.PasswordHashUtil;
