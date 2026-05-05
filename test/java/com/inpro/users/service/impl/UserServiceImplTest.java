@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,6 +55,7 @@ class UserServiceImplTest {
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(repository).save(userCaptor.capture());
         assertTrue(passwordEncoder.matches("Better@456", userCaptor.getValue().getPassword()));
+        assertNotNull(userCaptor.getValue().getPasswordChangedAt());
     }
 
     @Test
@@ -116,7 +118,8 @@ class UserServiceImplTest {
                 passwordEncoder.encode(rawPassword),
                 "Rua Central",
                 UserType.CUSTOMER,
-                java.time.LocalDateTime.now()
+                java.time.LocalDateTime.now(),
+                null
         );
     }
 }
