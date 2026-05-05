@@ -14,6 +14,9 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 @DataJpaTest
 class JpaUserRepositoryTest {
 
+    private static final String TEST_PASSWORD_HASH =
+            "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
     @Autowired
     private JpaUserRepository repository;
 
@@ -24,7 +27,7 @@ class JpaUserRepositoryTest {
         user.setName("Ana Costa");
         user.setEmail("ana.costa@example.com");
         user.setLogin("anacosta");
-        user.setPassword("$2a$10$hash-senha");
+        user.setPassword(TEST_PASSWORD_HASH);
         user.setAddress("Rua Central");
         user.setUserType(UserType.CUSTOMER);
         user.setLastModifiedAt(LocalDateTime.now());
@@ -37,6 +40,6 @@ class JpaUserRepositoryTest {
                 .isPresent()
                 .get()
                 .extracting(UserEntity::getLogin, UserEntity::getPassword)
-                .containsExactly("anacosta", "$2a$10$hash-senha");
+                .containsExactly("anacosta", TEST_PASSWORD_HASH);
     }
 }
