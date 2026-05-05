@@ -17,3 +17,39 @@ Exemplos:
 
 - `POST /api/v1/auth/login`
 - `GET /api/v1/users?name=rose`
+
+## Docker
+
+Requisitos:
+
+- Docker com Docker Compose v2
+- PowerShell
+
+Passos:
+
+1. Crie o arquivo `.env` a partir de `.env.example`.
+2. Altere `DB_PASSWORD` e revise as demais variaveis.
+3. Suba a stack:
+
+```powershell
+.\scripts\start.ps1 -Build
+```
+
+4. Acesse a API em `http://localhost:8080/api/v1`.
+5. Pare a stack:
+
+```powershell
+.\scripts\stop.ps1
+```
+
+Servicos criados:
+
+- `app`: aplicacao Spring Boot usando o perfil `docker`
+- `db`: PostgreSQL com volume persistente `postgres-data`
+
+Validacoes uteis:
+
+```powershell
+docker compose --env-file .env config
+mvn "-Dtest=DockerEnvironmentConfigurationTest" test
+```
