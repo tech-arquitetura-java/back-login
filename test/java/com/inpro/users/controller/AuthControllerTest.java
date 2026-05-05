@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inpro.users.domain.exception.SenhaInvalidaException;
 import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
+import com.inpro.users.controller.v1.AuthController;
 import com.inpro.users.dto.request.LoginRequest;
 import com.inpro.users.service.AuthService;
 import org.junit.jupiter.api.Test;
