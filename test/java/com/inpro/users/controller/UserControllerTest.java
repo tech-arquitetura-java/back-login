@@ -86,6 +86,20 @@ class UserControllerTest {
     }
 
     @Test
+    void shouldReturnInternalServerErrorWhenUnexpectedExceptionOccurs() throws Exception {
+        given(userService.findByName("rose")).willThrow(new RuntimeException("Database unavailable"));
+
+        mockMvc.perform(get("/users").param("name", "rose"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Erro interno"))
+                .andExpect(jsonPath("$.detail").value("Ocorreu um erro inesperado"))
+                .andExpect(jsonPath("$.status").value(500));
+
+        verify(userService).findByName("rose");
+    }
+
+    @Test
     void shouldUpdateUserWhenRequestIsValid() throws Exception {
         UUID userId = UUID.randomUUID();
         UpdateUserRequest request = new UpdateUserRequest();
