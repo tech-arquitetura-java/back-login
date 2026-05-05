@@ -39,9 +39,12 @@ class FindUsersByNameIntegrationTest {
 
         mockMvc.perform(get("/users").param("name", "rose"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].name").value("Rose Dias"))
-                .andExpect(jsonPath("$[1].name").value("ROSE Silva"));
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].name").value("Rose Dias"))
+                .andExpect(jsonPath("$.data[0].email").value("rose-one@example.com"))
+                .andExpect(jsonPath("$.data[1].name").value("ROSE Silva"))
+                .andExpect(jsonPath("$.data[1].email").value("rose-two@example.com"));
     }
 
     @Test
@@ -50,7 +53,8 @@ class FindUsersByNameIntegrationTest {
 
         mockMvc.perform(get("/users").param("name", "joao"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.data.length()").value(0));
     }
 
     private UserEntity persistUser(String name, String email, String login) {
