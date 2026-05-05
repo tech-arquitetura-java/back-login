@@ -20,6 +20,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class FindUsersByNameIntegrationTest {
 
+    private static final String TEST_PASSWORD_HASH =
+            "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -76,7 +79,7 @@ class FindUsersByNameIntegrationTest {
         user.setName(name);
         user.setEmail(email);
         user.setLogin(login);
-        user.setPassword("encoded-password");
+        user.setPassword(TEST_PASSWORD_HASH);
         user.setAddress("Rua Central");
         user.setUserType(UserType.CUSTOMER);
         user.setLastModifiedAt(LocalDateTime.now());
