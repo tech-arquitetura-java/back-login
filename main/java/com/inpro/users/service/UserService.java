@@ -15,4 +15,6 @@ public interface UserService {
     UserResponseDTO updateUser(UUID id, UpdateUserRequest request);
 
     void changeMyPassword(UUID userId, ChangePasswordRequest request);
+
+    void deleteUser(UUID id);
 }
