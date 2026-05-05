@@ -4,10 +4,17 @@ import com.inpro.users.domain.exception.BusinessException;
 import com.inpro.users.domain.exception.DomainException;
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
+import com.inpro.users.domain.exception.SenhaInvalidaException;
 import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
+import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
+import com.inpro.users.dto.response.ErrorResponse;
+import java.time.OffsetDateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,6 +22,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final String INVALID_CREDENTIALS_MESSAGE = "Credenciais inválidas";
+
+    @ExceptionHandler({UsuarioNaoEncontradoException.class, SenhaInvalidaException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(RuntimeException ex) {
+        LOGGER.warn("Authentication failed: {}", ex.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResponse(INVALID_CREDENTIALS_MESSAGE, OffsetDateTime.now()));
+    }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ProblemDetail handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
