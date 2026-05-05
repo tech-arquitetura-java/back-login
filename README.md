@@ -3,7 +3,7 @@ Projeto Backend Login
 
 ## Versionamento da API
 
-A API utiliza versionamento por URL. A versão atual é exposta pelo prefixo `/api/v1`, definido nas anotações `@RequestMapping` dos controllers para manter a versão explícita no contrato HTTP.
+A API utiliza versionamento por URL. A versão atual é exposta pelo prefixo `/api/v1`, definido nas anotações `@RequestMapping` dos controllers do pacote `com.inpro.users.controller.v1` para manter a versão explícita no contrato HTTP.
 
 Exemplos:
 
