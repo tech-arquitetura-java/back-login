@@ -1,6 +1,7 @@
 package com.inpro.users.handler;
 
 import com.inpro.users.domain.exception.BusinessException;
+import com.inpro.users.domain.exception.DomainException;
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -15,46 +16,45 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ProblemDetail handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
-        problem.setTitle("E-mail já registado");
-        problem.setDetail(ex.getMessage());
-        return problem;
+        return buildProblem(HttpStatus.CONFLICT, "E-mail já registado", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Erro de validação");
         String detail = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .findFirst()
                 .orElse("Dados inválidos");
-        problem.setDetail(detail);
-        return problem;
+        return buildProblem(HttpStatus.BAD_REQUEST, "Erro de validação", detail);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleMalformedJson(HttpMessageNotReadableException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Corpo JSON inválido ou tipo incompreensível");
-        problem.setDetail(ex.getMostSpecificCause().getMessage() != null
+        String detail = ex.getMostSpecificCause().getMessage() != null
                 ? ex.getMostSpecificCause().getMessage()
-                : ex.getMessage());
-        return problem;
+                : ex.getMessage();
+        return buildProblem(HttpStatus.BAD_REQUEST, "Corpo JSON inválido ou tipo incompreensível", detail);
+    }
+
+    @ExceptionHandler(DomainException.class)
+    public ProblemDetail handleDomain(DomainException ex) {
+        return buildProblem(HttpStatus.BAD_REQUEST, "Dados inválidos", ex.getMessage());
     }
 
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusiness(BusinessException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problem.setTitle("Erro de negócio");
-        problem.setDetail(ex.getMessage());
-        return problem;
+        return buildProblem(HttpStatus.BAD_REQUEST, "Erro de negócio", ex.getMessage());
     }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
-        problem.setTitle("Recurso não encontrado");
-        problem.setDetail(ex.getMessage());
+        return buildProblem(HttpStatus.NOT_FOUND, "Recurso não encontrado", ex.getMessage());
+    }
+
+    private ProblemDetail buildProblem(HttpStatus status, String title, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatus(status);
+        problem.setTitle(title);
+        problem.setDetail(detail);
         return problem;
     }
 }
