@@ -8,6 +8,7 @@ import com.inpro.users.domain.exception.SenhaInvalidaException;
 import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
+import com.inpro.users.domain.exception.ValidationException;
 import com.inpro.users.dto.response.ProblemDetail;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +35,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ProblemDetail> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
-        return buildProblem(HttpStatus.CONFLICT, "E-mail já registado", ex.getMessage());
+        return buildProblem(ex);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -54,19 +55,24 @@ public class GlobalExceptionHandler {
         return buildProblem(HttpStatus.BAD_REQUEST, "Corpo JSON inválido ou tipo incompreensível", detail);
     }
 
-    @ExceptionHandler(DomainException.class)
-    public ResponseEntity<ProblemDetail> handleDomain(DomainException ex) {
-        return buildProblem(HttpStatus.BAD_REQUEST, "Dados inválidos", ex.getMessage());
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<ProblemDetail> handleDomainValidation(ValidationException ex) {
+        return buildProblem(ex);
     }
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex) {
-        return buildProblem(HttpStatus.BAD_REQUEST, "Erro de negócio", ex.getMessage());
+        return buildProblem(ex);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleResourceNotFound(ResourceNotFoundException ex) {
-        return buildProblem(HttpStatus.NOT_FOUND, "Recurso não encontrado", ex.getMessage());
+        return buildProblem(ex);
+    }
+
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ProblemDetail> handleDomain(DomainException ex) {
+        return buildProblem(ex);
     }
 
     @ExceptionHandler(UnauthorizedException.class)
@@ -89,5 +95,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(status)
                 .body(new ProblemDetail("about:blank", title, status.value(), detail));
+    }
+
+    private ResponseEntity<ProblemDetail> buildProblem(DomainException ex) {
+        return ResponseEntity
+                .status(ex.getStatus())
+                .body(new ProblemDetail(ex.getType(), ex.getTitle(), ex.getStatus(), ex.getDetail()));
     }
 }
