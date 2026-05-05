@@ -2,6 +2,7 @@ package com.inpro.users.handler;
 
 import com.inpro.users.domain.exception.BusinessException;
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
+import com.inpro.users.domain.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -46,6 +47,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleBusiness(BusinessException ex) {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setTitle("Erro de negócio");
+        problem.setDetail(ex.getMessage());
+        return problem;
+    }
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        problem.setTitle("Recurso não encontrado");
         problem.setDetail(ex.getMessage());
         return problem;
     }
