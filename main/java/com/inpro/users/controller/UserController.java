@@ -8,6 +8,7 @@ import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.service.UserService;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,11 @@ public class UserController {
     @GetMapping("/{id}")
     public UserResponseDTO findById(@PathVariable UUID id) {
         return service.findById(id);
+    }
+
+    @GetMapping(params = "name")
+    public List<UserResponseDTO> findByName(@RequestParam String name) {
+        return service.findByName(name);
     }
 
     @PutMapping("/{id}")
