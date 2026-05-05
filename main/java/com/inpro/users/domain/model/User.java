@@ -1,7 +1,7 @@
 package com.inpro.users.domain.model;
 
 import com.inpro.users.domain.enums.UserType;
-import com.inpro.users.domain.exception.DomainException;
+import com.inpro.users.domain.exception.ValidationException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -74,25 +74,25 @@ public class User {
 
     private void validateEmail(String value) {
         if (value == null || value.isBlank() || !value.contains("@")) {
-            throw new DomainException("Invalid email");
+            throw new ValidationException("Invalid email");
         }
     }
 
     private void validateName(String value) {
         if (value == null || value.isBlank()) {
-            throw new DomainException("Name is required");
+            throw new ValidationException("Name is required");
         }
     }
 
     private void validateLogin(String value) {
         if (value == null || value.isBlank()) {
-            throw new DomainException("Login is required");
+            throw new ValidationException("Login is required");
         }
     }
 
     private void validatePassword(String value) {
         if (value == null || value.isBlank()) {
-            throw new DomainException("Password is required");
+            throw new ValidationException("Password is required");
         }
     }
 
