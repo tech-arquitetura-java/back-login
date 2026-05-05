@@ -9,13 +9,18 @@ services:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/usersdb
-      SPRING_DATASOURCE_USERNAME: users
-      SPRING_DATASOURCE_PASSWORD: userspass
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_H2_CONSOLE_ENABLED: "false"
+      SPRING_PROFILES_ACTIVE: docker
+      APP_PORT: ${APP_PORT}
+      DB_HOST: db
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL}
+      JPA_FORMAT_SQL: ${JPA_FORMAT_SQL}
     ports:
-      - "8080:8080"
+      - "${APP_PORT}:8080"
     networks:
       - back-login-network
     healthcheck:
@@ -30,15 +35,15 @@ services:
     image: postgres:16-alpine
     container_name: back-login-db
     environment:
-      POSTGRES_DB: usersdb
-      POSTGRES_USER: users
-      POSTGRES_PASSWORD: userspass
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
       - back-login-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U users -d usersdb"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
