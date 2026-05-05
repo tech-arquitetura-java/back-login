@@ -3,6 +3,7 @@ package com.inpro.users.service.impl;
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
 import com.inpro.users.domain.model.User;
+import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.mapper.UserMapper;
@@ -42,6 +43,15 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponseDTO findById(UUID id) {
         return UserMapper.toResponse(findExistingUser(id));
+    }
+
+    @Override
+    public UserResponseDTO updateUser(UUID id, UpdateUserRequest request) {
+        User user = findExistingUser(id);
+        user.updateUserData(request.getName(), request.getLogin(), request.getAddress());
+
+        User updatedUser = repository.save(user);
+        return UserMapper.toResponse(updatedUser);
     }
 
     private User findExistingUser(UUID id) {
