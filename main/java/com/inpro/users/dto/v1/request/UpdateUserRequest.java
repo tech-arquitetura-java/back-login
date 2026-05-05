@@ -1,4 +1,4 @@
-package com.inpro.users.dto.request;
+package com.inpro.users.dto.v1.request;
 
 import jakarta.validation.constraints.NotBlank;
 
