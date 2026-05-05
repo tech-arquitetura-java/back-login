@@ -28,28 +28,28 @@ class ProblemDetailIntegrationTest {
 
     @Test
     void shouldReturnProblemDetailForBadRequest() throws Exception {
-        mockMvc.perform(get("/test/problem-detail/bad-request"))
+        mockMvc.perform(get("/api/v1/test/problem-detail/bad-request"))
                 .andExpect(status().isBadRequest())
                 .andExpect(problemDetailWithStatus(400));
     }
 
     @Test
     void shouldReturnProblemDetailForNotFound() throws Exception {
-        mockMvc.perform(get("/test/problem-detail/not-found"))
+        mockMvc.perform(get("/api/v1/test/problem-detail/not-found"))
                 .andExpect(status().isNotFound())
                 .andExpect(problemDetailWithStatus(404));
     }
 
     @Test
     void shouldReturnProblemDetailForUnprocessableEntity() throws Exception {
-        mockMvc.perform(get("/test/problem-detail/unprocessable-entity"))
+        mockMvc.perform(get("/api/v1/test/problem-detail/unprocessable-entity"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(problemDetailWithStatus(422));
     }
 
     @Test
     void shouldReturnProblemDetailForInternalServerError() throws Exception {
-        mockMvc.perform(get("/test/problem-detail/internal-server-error"))
+        mockMvc.perform(get("/api/v1/test/problem-detail/internal-server-error"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(problemDetailWithStatus(500));
     }
@@ -75,22 +75,22 @@ class ProblemDetailIntegrationTest {
     @RestController
     static class ProblemDetailTestController {
 
-        @GetMapping("/test/problem-detail/bad-request")
+        @GetMapping("/api/v1/test/problem-detail/bad-request")
         void badRequest() {
             throw new ValidationException("Invalid request");
         }
 
-        @GetMapping("/test/problem-detail/not-found")
+        @GetMapping("/api/v1/test/problem-detail/not-found")
         void notFound() {
             throw new ResourceNotFoundException("User not found");
         }
 
-        @GetMapping("/test/problem-detail/unprocessable-entity")
+        @GetMapping("/api/v1/test/problem-detail/unprocessable-entity")
         void unprocessableEntity() {
             throw new UnprocessableOperationException("Operation cannot be processed");
         }
 
-        @GetMapping("/test/problem-detail/internal-server-error")
+        @GetMapping("/api/v1/test/problem-detail/internal-server-error")
         void internalServerError() {
             throw new RuntimeException("Unexpected failure");
         }
