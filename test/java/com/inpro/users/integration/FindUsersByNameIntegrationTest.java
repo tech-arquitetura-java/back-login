@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -40,7 +39,7 @@ class FindUsersByNameIntegrationTest {
         persistUser("ROSE Silva", "rose-two@example.com", "rosesilva2");
         persistUser("Maria Souza", "maria@example.com", "mariasouza");
 
-        mockMvc.perform(get("/users").param("name", "rose"))
+        mockMvc.perform(get("/api/v1/users").param("name", "rose"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(2))
                 .andExpect(jsonPath("$.data.length()").value(2))
@@ -54,7 +53,7 @@ class FindUsersByNameIntegrationTest {
     void shouldReturnEmptyListWhenNoUserMatchesName() throws Exception {
         persistUser("Maria Souza", "maria@example.com", "mariasouza");
 
-        mockMvc.perform(get("/users").param("name", "joao"))
+        mockMvc.perform(get("/api/v1/users").param("name", "joao"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(0))
                 .andExpect(jsonPath("$.data.length()").value(0));
@@ -65,7 +64,7 @@ class FindUsersByNameIntegrationTest {
         persistUser("Ana-Maria D'Avila", "ana@example.com", "anamaria");
         persistUser("Carlos Souza", "carlos@example.com", "carlossouza");
 
-        mockMvc.perform(get("/users").param("name", "D'A"))
+        mockMvc.perform(get("/api/v1/users").param("name", "D'A"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.data.length()").value(1))
