@@ -18,6 +18,15 @@ Exemplos:
 - `POST /api/v1/auth/login`
 - `GET /api/v1/users?name=rose`
 
+## Swagger/OpenAPI
+
+A documentacao dos endpoints e gerada pelo Springdoc OpenAPI.
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- Contrato OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+Os controllers e DTOs da versao `v1` declaram exemplos de request e response para facilitar testes manuais e integracoes.
+
 ## Docker
 
 Requisitos:
