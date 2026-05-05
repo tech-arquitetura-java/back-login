@@ -16,7 +16,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -55,7 +54,7 @@ class ChangePasswordIntegrationTest {
         request.setCurrentPassword("Current@123");
         request.setNewPassword("Better@456");
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -77,7 +76,7 @@ class ChangePasswordIntegrationTest {
         request.setCurrentPassword("Wrong@123");
         request.setNewPassword("Better@456");
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -100,7 +99,7 @@ class ChangePasswordIntegrationTest {
         request.setCurrentPassword("Current@123");
         request.setNewPassword("weak");
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
