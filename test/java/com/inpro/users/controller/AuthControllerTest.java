@@ -1,0 +1,77 @@
+package com.inpro.users.controller;
+
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inpro.users.domain.exception.ResourceNotFoundException;
+import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.dto.request.LoginRequest;
+import com.inpro.users.service.AuthService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(AuthController.class)
+class AuthControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private AuthService authService;
+
+    @Test
+    void shouldReturnOkWhenCredentialsAreValid() throws Exception {
+        LoginRequest request = new LoginRequest("rosedias", "Password@123");
+
+        given(authService.authenticate("rosedias", "Password@123")).willReturn(true);
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Login successful"));
+    }
+
+    @Test
+    void shouldReturnUnauthorizedWhenLoginDoesNotExist() throws Exception {
+        LoginRequest request = new LoginRequest("unknown", "Password@123");
+
+        given(authService.authenticate(eq("unknown"), eq("Password@123")))
+                .willThrow(new ResourceNotFoundException("Login not found"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Não autorizado"))
+                .andExpect(jsonPath("$.detail").value("Invalid login or password"))
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void shouldReturnUnauthorizedWhenPasswordIsIncorrect() throws Exception {
+        LoginRequest request = new LoginRequest("rosedias", "Wrong@123");
+
+        given(authService.authenticate(eq("rosedias"), eq("Wrong@123")))
+                .willThrow(new UnauthorizedException("Password is incorrect"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Não autorizado"))
+                .andExpect(jsonPath("$.detail").value("Invalid login or password"))
+                .andExpect(jsonPath("$.status").value(401));
+    }
+}
