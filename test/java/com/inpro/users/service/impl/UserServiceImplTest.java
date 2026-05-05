@@ -1,6 +1,7 @@
 package com.inpro.users.service.impl;
 
 import com.inpro.users.domain.enums.UserType;
+import com.inpro.users.domain.exception.ResourceNotFoundException;
 import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.model.User;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -107,6 +109,31 @@ class UserServiceImplTest {
                 () -> service.changeMyPassword(userId, request));
 
         assertTrue(exception.getMessage().contains("different from current password"));
+    }
+
+    @Test
+    void shouldDeleteExistingUserSuccessfully() {
+        UUID userId = UUID.randomUUID();
+        User user = buildUser("Current@123");
+
+        given(repository.findById(userId)).willReturn(Optional.of(user));
+
+        assertDoesNotThrow(() -> service.deleteUser(userId));
+
+        verify(repository).deleteById(userId);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenDeletingUnknownUser() {
+        UUID userId = UUID.randomUUID();
+
+        given(repository.findById(userId)).willReturn(Optional.empty());
+
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class,
+                () -> service.deleteUser(userId));
+
+        assertTrue(exception.getMessage().contains("User not found"));
+        verify(repository, never()).deleteById(userId);
     }
 
     private User buildUser(String rawPassword) {
