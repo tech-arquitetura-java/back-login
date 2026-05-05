@@ -10,6 +10,7 @@ import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.service.UserService;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.security.Principal;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -44,6 +46,33 @@ class UserControllerTest {
 
     @MockBean
     private UserService userService;
+
+    @Test
+    void shouldReturnUsersWhenSearchingByName() throws Exception {
+        UserResponseDTO firstUser = buildUserResponse("Rose Dias", "rose.one@example.com", "rosedias1");
+        UserResponseDTO secondUser = buildUserResponse("Rose Dias Silva", "rose.two@example.com", "rosedias2");
+
+        given(userService.findByName("rose")).willReturn(List.of(firstUser, secondUser));
+
+        mockMvc.perform(get("/users").param("name", "rose"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Rose Dias"))
+                .andExpect(jsonPath("$[1].name").value("Rose Dias Silva"));
+
+        verify(userService).findByName("rose");
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenSearchingByNameWithoutMatches() throws Exception {
+        given(userService.findByName("unknown")).willReturn(List.of());
+
+        mockMvc.perform(get("/users").param("name", "unknown"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(userService).findByName("unknown");
+    }
 
     @Test
     void shouldUpdateUserWhenRequestIsValid() throws Exception {
@@ -235,5 +264,17 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
                 .andExpect(jsonPath("$.detail").value("User not found"))
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    private UserResponseDTO buildUserResponse(String name, String email, String login) {
+        UserResponseDTO response = new UserResponseDTO();
+        response.setId(UUID.randomUUID());
+        response.setName(name);
+        response.setEmail(email);
+        response.setLogin(login);
+        response.setAddress("Rua Central");
+        response.setUserType(UserType.CUSTOMER);
+        response.setLastModifiedAt(LocalDateTime.of(2026, 5, 4, 21, 30));
+        return response;
     }
 }
