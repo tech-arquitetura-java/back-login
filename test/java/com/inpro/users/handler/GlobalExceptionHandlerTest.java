@@ -3,7 +3,7 @@ package com.inpro.users.handler;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.exception.ValidationException;
-import com.inpro.users.dto.response.ProblemDetail;
+import com.inpro.users.dto.v1.response.ProblemDetail;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
