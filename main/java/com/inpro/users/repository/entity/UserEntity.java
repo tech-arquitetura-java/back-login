@@ -38,6 +38,9 @@ public class UserEntity {
     @Column(nullable = false)
     private LocalDateTime lastModifiedAt;
 
+    @Column(name = "password_changed_at")
+    private LocalDateTime passwordChangedAt;
+
     public UUID getId() {
         return id;
     }
@@ -100,5 +103,13 @@ public class UserEntity {
 
     public void setLastModifiedAt(LocalDateTime lastModifiedAt) {
         this.lastModifiedAt = lastModifiedAt;
+    }
+
+    public LocalDateTime getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(LocalDateTime passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
     }
 }
