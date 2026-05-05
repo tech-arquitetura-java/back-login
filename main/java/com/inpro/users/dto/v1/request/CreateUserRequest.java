@@ -1,4 +1,4 @@
-package com.inpro.users.dto.request;
+package com.inpro.users.dto.v1.request;
 
 import com.inpro.users.domain.enums.UserType;
 import jakarta.validation.constraints.Email;
