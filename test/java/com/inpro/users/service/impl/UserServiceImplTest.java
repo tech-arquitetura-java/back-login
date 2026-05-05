@@ -65,22 +65,12 @@ class UserServiceImplTest {
 
     @Test
     void shouldReturnUsersWhenSearchingByName() {
-        User firstUser = buildUser("Current@123");
-        User secondUser = User.restore(
-                UUID.randomUUID(),
-                "Rose Dias Silva",
-                "rose.silva@example.com",
-                "rosesilva",
-                passwordEncoder.encode("Current@123"),
-                "Rua Central",
-                UserType.CUSTOMER,
-                java.time.LocalDateTime.now(),
-                null
-        );
+        User firstUser = buildUser("Rose Dias", "rose@example.com", "rosedias", "Current@123");
+        User secondUser = buildUser("Rose Dias Silva", "rose.silva@example.com", "rosesilva", "Current@123");
 
-        given(repository.findByNameContaining("rose")).willReturn(List.of(firstUser, secondUser));
+        given(repository.findByNameContaining("Rose")).willReturn(List.of(firstUser, secondUser));
 
-        UserSearchResponseDTO users = service.findByName("rose");
+        UserSearchResponseDTO users = service.findByName("Rose");
 
         assertEquals(2, users.total());
         assertEquals(2, users.data().size());
@@ -91,6 +81,20 @@ class UserServiceImplTest {
     }
 
     @Test
+    void shouldReturnUsersWhenSearchingByPartialName() {
+        User maria = buildUser("Maria Souza", "maria@example.com", "maria", "Current@123");
+        User marcos = buildUser("Marcos Lima", "marcos@example.com", "marcos", "Current@123");
+
+        given(repository.findByNameContaining("Mar")).willReturn(List.of(maria, marcos));
+
+        UserSearchResponseDTO users = service.findByName("Mar");
+
+        assertEquals(2, users.total());
+        assertEquals("Maria Souza", users.data().get(0).name());
+        assertEquals("Marcos Lima", users.data().get(1).name());
+    }
+
+    @Test
     void shouldReturnEmptyListWhenSearchingByNameWithoutMatches() {
         given(repository.findByNameContaining("unknown")).willReturn(List.of());
 
@@ -98,6 +102,19 @@ class UserServiceImplTest {
 
         assertEquals(0, users.total());
         assertTrue(users.data().isEmpty());
+    }
+
+    @Test
+    void shouldReturnUsersWhenSearchingByNameIgnoringCase() {
+        User maria = buildUser("Maria Souza", "maria@example.com", "maria", "Current@123");
+
+        given(repository.findByNameContaining("maria")).willReturn(List.of(maria));
+
+        UserSearchResponseDTO users = service.findByName("maria");
+
+        assertEquals(1, users.total());
+        assertEquals("Maria Souza", users.data().get(0).name());
+        assertEquals("maria@example.com", users.data().get(0).email());
     }
 
     @Test
@@ -177,11 +194,15 @@ class UserServiceImplTest {
     }
 
     private User buildUser(String rawPassword) {
+        return buildUser("Rose Dias", "rose@example.com", "rosedias", rawPassword);
+    }
+
+    private User buildUser(String name, String email, String login, String rawPassword) {
         return User.restore(
                 UUID.randomUUID(),
-                "Rose Dias",
-                "rose@example.com",
-                "rosedias",
+                name,
+                email,
+                login,
                 passwordEncoder.encode(rawPassword),
                 "Rua Central",
                 UserType.CUSTOMER,
