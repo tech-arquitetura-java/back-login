@@ -2,6 +2,9 @@
 
 target/
 !.mvn/wrapper/maven-wrapper.jar
+.env
+.env.*
+!.env.example
 .idea/
 *.iml
 .classpath
