@@ -1,12 +1,12 @@
 package com.inpro.users.controller.v1;
 
 import com.inpro.users.domain.exception.UnauthorizedException;
-import com.inpro.users.dto.request.ChangePasswordRequest;
-import com.inpro.users.dto.request.UpdateUserRequest;
-import com.inpro.users.dto.request.UserRequestDTO;
-import com.inpro.users.dto.response.UserSearchResponseDTO;
-import com.inpro.users.dto.response.UserResponseDTO;
-import com.inpro.users.service.UserService;
+import com.inpro.users.dto.v1.request.ChangePasswordRequest;
+import com.inpro.users.dto.v1.request.UpdateUserRequest;
+import com.inpro.users.dto.v1.request.UserRequestDTO;
+import com.inpro.users.dto.v1.response.UserSearchResponseDTO;
+import com.inpro.users.dto.v1.response.UserResponseDTO;
+import com.inpro.users.service.v1.UserService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.UUID;
