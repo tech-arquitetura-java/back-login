@@ -38,7 +38,7 @@ class DeleteUserIntegrationTest {
     void shouldDeleteUserFromDatabase() throws Exception {
         UserEntity user = persistUser();
 
-        mockMvc.perform(delete("/users/{id}", user.getId()))
+        mockMvc.perform(delete("/api/v1/users/{id}", user.getId()))
                 .andExpect(status().isNoContent());
 
         assertFalse(jpaUserRepository.findById(user.getId()).isPresent());
@@ -48,7 +48,7 @@ class DeleteUserIntegrationTest {
     void shouldReturnNotFoundWhenDeletingUnknownUser() throws Exception {
         UUID unknownId = UUID.randomUUID();
 
-        mockMvc.perform(delete("/users/{id}", unknownId))
+        mockMvc.perform(delete("/api/v1/users/{id}", unknownId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
                 .andExpect(jsonPath("$.detail").value("User not found"))
@@ -59,10 +59,10 @@ class DeleteUserIntegrationTest {
     void shouldReturnNotFoundWhenDeletingUserAlreadyRemoved() throws Exception {
         UserEntity user = persistUser();
 
-        mockMvc.perform(delete("/users/{id}", user.getId()))
+        mockMvc.perform(delete("/api/v1/users/{id}", user.getId()))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(delete("/users/{id}", user.getId()))
+        mockMvc.perform(delete("/api/v1/users/{id}", user.getId()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
                 .andExpect(jsonPath("$.detail").value("User not found"))
