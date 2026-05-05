@@ -1,5 +1,6 @@
 package com.inpro.users.service;
 
+import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
@@ -12,4 +13,6 @@ public interface UserService {
     UserResponseDTO findById(UUID id);
 
     UserResponseDTO updateUser(UUID id, UpdateUserRequest request);
+
+    void changeMyPassword(UUID userId, ChangePasswordRequest request);
 }
