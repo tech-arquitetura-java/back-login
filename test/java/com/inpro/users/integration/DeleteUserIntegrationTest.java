@@ -52,6 +52,20 @@ class DeleteUserIntegrationTest {
                 .andExpect(jsonPath("$.status").value(404));
     }
 
+    @Test
+    void shouldReturnNotFoundWhenDeletingUserAlreadyRemoved() throws Exception {
+        UserEntity user = persistUser();
+
+        mockMvc.perform(delete("/users/{id}", user.getId()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/users/{id}", user.getId()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
+                .andExpect(jsonPath("$.detail").value("User not found"))
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
     private UserEntity persistUser() {
         UserEntity user = new UserEntity();
         user.setId(UUID.randomUUID());
