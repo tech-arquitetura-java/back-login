@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.BDDMockito.given;
 
 import com.inpro.users.domain.enums.UserType;
-import com.inpro.users.domain.exception.ResourceNotFoundException;
-import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.domain.exception.SenhaInvalidaException;
+import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.repository.UserRepository;
 import java.time.LocalDateTime;
@@ -47,22 +47,22 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void shouldThrowNotFoundWhenLoginDoesNotExist() {
+    void shouldThrowUsuarioNaoEncontradoWhenLoginDoesNotExist() {
         given(repository.findByLogin("unknown")).willReturn(Optional.empty());
 
-        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class,
+        UsuarioNaoEncontradoException exception = assertThrows(UsuarioNaoEncontradoException.class,
                 () -> service.authenticate("unknown", "Password@123"));
 
         assertTrue(exception.getMessage().contains("Login not found"));
     }
 
     @Test
-    void shouldThrowUnauthorizedWhenPasswordIsIncorrect() {
+    void shouldThrowSenhaInvalidaWhenPasswordIsIncorrect() {
         User user = buildUser("rosedias", "Password@123");
 
         given(repository.findByLogin("rosedias")).willReturn(Optional.of(user));
 
-        UnauthorizedException exception = assertThrows(UnauthorizedException.class,
+        SenhaInvalidaException exception = assertThrows(SenhaInvalidaException.class,
                 () -> service.authenticate("rosedias", "Wrong@123"));
 
         assertTrue(exception.getMessage().contains("Password is incorrect"));
