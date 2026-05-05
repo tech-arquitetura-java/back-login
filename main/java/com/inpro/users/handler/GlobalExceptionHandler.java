@@ -9,7 +9,7 @@ import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
 import com.inpro.users.domain.exception.ValidationException;
-import com.inpro.users.dto.response.ProblemDetail;
+import com.inpro.users.dto.v1.response.ProblemDetail;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
