@@ -3,10 +3,14 @@ package com.inpro.users.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inpro.users.domain.enums.UserType;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
+import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.domain.exception.UnprocessableOperationException;
+import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.service.UserService;
 import java.time.LocalDateTime;
+import java.security.Principal;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +22,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willDoNothing;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -104,6 +111,92 @@ class UserControllerTest {
                 """;
 
         mockMvc.perform(put("/users/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidPayload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Erro de validação"))
+                .andExpect(jsonPath("$.detail").exists())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void shouldReturnNoContentWhenPasswordChangesSuccessfully() throws Exception {
+        UUID userId = UUID.randomUUID();
+        Principal principal = () -> userId.toString();
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("old-password");
+        request.setNewPassword("new-password");
+
+        willDoNothing().given(userService).changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
+
+        mockMvc.perform(patch("/users/me/password")
+                        .principal(principal)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNoContent());
+
+        verify(userService).changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
+    }
+
+    @Test
+    void shouldReturnUnauthorizedWhenCurrentPasswordIsIncorrect() throws Exception {
+        UUID userId = UUID.randomUUID();
+        Principal principal = () -> userId.toString();
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("wrong-password");
+        request.setNewPassword("new-password");
+
+        willThrow(new UnauthorizedException("Current password is incorrect"))
+                .given(userService)
+                .changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
+
+        mockMvc.perform(patch("/users/me/password")
+                        .principal(principal)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Não autorizado"))
+                .andExpect(jsonPath("$.detail").value("Current password is incorrect"))
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void shouldReturnUnprocessableEntityWhenNewPasswordMatchesCurrentPassword() throws Exception {
+        UUID userId = UUID.randomUUID();
+        Principal principal = () -> userId.toString();
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("same-password");
+        request.setNewPassword("same-password");
+
+        willThrow(new UnprocessableOperationException("New password must be different from current password"))
+                .given(userService)
+                .changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
+
+        mockMvc.perform(patch("/users/me/password")
+                        .principal(principal)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.title").value("Operação inválida"))
+                .andExpect(jsonPath("$.detail").value("New password must be different from current password"))
+                .andExpect(jsonPath("$.status").value(422));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenPasswordPayloadIsInvalid() throws Exception {
+        UUID userId = UUID.randomUUID();
+        Principal principal = () -> userId.toString();
+        String invalidPayload = """
+                {
+                  "currentPassword": "",
+                  "newPassword": ""
+                }
+                """;
+
+        mockMvc.perform(patch("/users/me/password")
+                        .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidPayload))
                 .andExpect(status().isBadRequest())
