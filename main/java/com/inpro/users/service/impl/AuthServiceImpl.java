@@ -1,7 +1,7 @@
 package com.inpro.users.service.impl;
 
-import com.inpro.users.domain.exception.ResourceNotFoundException;
-import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.domain.exception.SenhaInvalidaException;
+import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.repository.UserRepository;
 import com.inpro.users.service.AuthService;
@@ -22,10 +22,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public boolean authenticate(String login, String password) {
         User user = repository.findByLogin(login)
-                .orElseThrow(() -> new ResourceNotFoundException("Login not found"));
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Login not found"));
 
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new UnauthorizedException("Password is incorrect");
+            throw new SenhaInvalidaException("Password is incorrect");
         }
 
         return true;
