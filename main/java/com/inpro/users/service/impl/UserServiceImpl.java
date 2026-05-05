@@ -1,12 +1,14 @@
 package com.inpro.users.service.impl;
 
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
+import com.inpro.users.domain.exception.ResourceNotFoundException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.mapper.UserMapper;
 import com.inpro.users.repository.UserRepository;
 import com.inpro.users.service.UserService;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -35,5 +37,15 @@ public class UserServiceImpl implements UserService {
         User saved = repository.save(user);
 
         return UserMapper.toResponse(saved);
+    }
+
+    @Override
+    public UserResponseDTO findById(UUID id) {
+        return UserMapper.toResponse(findExistingUser(id));
+    }
+
+    private User findExistingUser(UUID id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 }
