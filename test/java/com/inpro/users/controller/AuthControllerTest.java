@@ -35,7 +35,7 @@ class AuthControllerTest {
 
         given(authService.authenticate("rosedias", "Password@123")).willReturn(true);
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -49,7 +49,7 @@ class AuthControllerTest {
         given(authService.authenticate(eq("unknown"), eq("Password@123")))
                 .willThrow(new UsuarioNaoEncontradoException("Login not found"));
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
@@ -66,7 +66,7 @@ class AuthControllerTest {
         given(authService.authenticate(eq("rosedias"), eq("Wrong@123")))
                 .willThrow(new SenhaInvalidaException("Password is incorrect"));
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
