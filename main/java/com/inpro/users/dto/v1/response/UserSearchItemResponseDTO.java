@@ -1,4 +1,4 @@
-package com.inpro.users.dto.response;
+package com.inpro.users.dto.v1.response;
 
 import java.util.UUID;
 
