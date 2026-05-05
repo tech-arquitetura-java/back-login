@@ -51,6 +51,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public List<UserResponseDTO> findByName(String name) {
+        return repository.findByNameContaining(name).stream()
+                .map(UserMapper::toResponse)
+                .toList();
+    }
+
+    @Override
     public UserResponseDTO updateUser(UUID id, UpdateUserRequest request) {
         User user = findExistingUser(id);
         user.updateUserData(request.getName(), request.getLogin(), request.getAddress());
