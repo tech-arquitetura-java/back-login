@@ -14,21 +14,21 @@ import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.mapper.UserMapper;
 import com.inpro.users.repository.UserRepository;
 import com.inpro.users.service.UserService;
+import com.inpro.users.util.PasswordHashUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository repository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordHashUtil passwordHashUtil;
 
-    public UserServiceImpl(UserRepository repository, PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository repository, PasswordHashUtil passwordHashUtil) {
         this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordHashUtil = passwordHashUtil;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class UserServiceImpl implements UserService {
                     throw new EmailAlreadyExistsException();
                 });
 
-        String encodedPassword = passwordEncoder.encode(request.getPassword());
+        String encodedPassword = passwordHashUtil.hash(request.getPassword());
         User user = UserMapper.toEntity(request, encodedPassword);
 
         User saved = repository.save(user);
@@ -74,13 +74,13 @@ public class UserServiceImpl implements UserService {
     public void changeMyPassword(UUID userId, ChangePasswordRequest request) {
         User user = findAuthenticatedUser(userId);
 
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+        if (!passwordHashUtil.matches(request.getCurrentPassword(), user.getPassword())) {
             throw new UnauthorizedException("Current password is incorrect");
         }
 
         validateNewPassword(request.getNewPassword(), user.getPassword());
 
-        user.changePassword(passwordEncoder.encode(request.getNewPassword()));
+        user.changePassword(passwordHashUtil.hash(request.getNewPassword()));
         repository.save(user);
     }
 
@@ -93,7 +93,7 @@ public class UserServiceImpl implements UserService {
     private void validateNewPassword(String newPassword, String currentPasswordHash) {
         List<String> violations = new ArrayList<>();
 
-        if (passwordEncoder.matches(newPassword, currentPasswordHash)) {
+        if (passwordHashUtil.matches(newPassword, currentPasswordHash)) {
             violations.add("New password must be different from current password");
         }
 
