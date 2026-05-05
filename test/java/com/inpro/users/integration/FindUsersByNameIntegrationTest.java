@@ -1,0 +1,69 @@
+package com.inpro.users.integration;
+
+import com.inpro.users.domain.enums.UserType;
+import com.inpro.users.repository.JpaUserRepository;
+import com.inpro.users.repository.entity.UserEntity;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class FindUsersByNameIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JpaUserRepository jpaUserRepository;
+
+    @BeforeEach
+    void setUp() {
+        jpaUserRepository.deleteAll();
+    }
+
+    @Test
+    void shouldReturnUsersMatchingName() throws Exception {
+        persistUser("Rose Dias", "rose-one@example.com", "rosedias1");
+        persistUser("ROSE Silva", "rose-two@example.com", "rosesilva2");
+        persistUser("Maria Souza", "maria@example.com", "mariasouza");
+
+        mockMvc.perform(get("/users").param("name", "rose"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Rose Dias"))
+                .andExpect(jsonPath("$[1].name").value("ROSE Silva"));
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoUserMatchesName() throws Exception {
+        persistUser("Maria Souza", "maria@example.com", "mariasouza");
+
+        mockMvc.perform(get("/users").param("name", "joao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private UserEntity persistUser(String name, String email, String login) {
+        UserEntity user = new UserEntity();
+        user.setId(UUID.randomUUID());
+        user.setName(name);
+        user.setEmail(email);
+        user.setLogin(login);
+        user.setPassword("encoded-password");
+        user.setAddress("Rua Central");
+        user.setUserType(UserType.CUSTOMER);
+        user.setLastModifiedAt(LocalDateTime.now());
+        user.setPasswordChangedAt(null);
+        return jpaUserRepository.save(user);
+    }
+}
