@@ -1,0 +1,116 @@
+package com.inpro.users.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inpro.users.domain.enums.UserType;
+import com.inpro.users.domain.exception.ResourceNotFoundException;
+import com.inpro.users.dto.request.UpdateUserRequest;
+import com.inpro.users.dto.response.UserResponseDTO;
+import com.inpro.users.service.UserService;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(UserController.class)
+class UserControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private UserService userService;
+
+    @Test
+    void shouldUpdateUserWhenRequestIsValid() throws Exception {
+        UUID userId = UUID.randomUUID();
+        UpdateUserRequest request = new UpdateUserRequest();
+        request.setName("Rose Dias");
+        request.setLogin("rosedias");
+        request.setAddress("Rua Central");
+
+        UserResponseDTO response = new UserResponseDTO();
+        response.setId(userId);
+        response.setName("Rose Dias");
+        response.setEmail("rose@example.com");
+        response.setLogin("rosedias");
+        response.setAddress("Rua Central");
+        response.setUserType(UserType.CUSTOMER);
+        response.setLastModifiedAt(LocalDateTime.of(2026, 5, 4, 21, 30));
+
+        given(userService.updateUser(eq(userId), any(UpdateUserRequest.class))).willReturn(response);
+
+        mockMvc.perform(put("/users/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId.toString()))
+                .andExpect(jsonPath("$.name").value("Rose Dias"))
+                .andExpect(jsonPath("$.email").value("rose@example.com"))
+                .andExpect(jsonPath("$.login").value("rosedias"))
+                .andExpect(jsonPath("$.address").value("Rua Central"))
+                .andExpect(jsonPath("$.userType").value("CUSTOMER"))
+                .andExpect(jsonPath("$.lastModifiedAt").value("2026-05-04T21:30:00"));
+
+        verify(userService).updateUser(eq(userId), any(UpdateUserRequest.class));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenUserDoesNotExist() throws Exception {
+        UUID userId = UUID.randomUUID();
+        UpdateUserRequest request = new UpdateUserRequest();
+        request.setName("Rose Dias");
+        request.setLogin("rosedias");
+        request.setAddress("Rua Central");
+
+        given(userService.updateUser(eq(userId), any(UpdateUserRequest.class)))
+                .willThrow(new ResourceNotFoundException("User not found"));
+
+        mockMvc.perform(put("/users/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
+                .andExpect(jsonPath("$.detail").value("User not found"))
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(userService).updateUser(eq(userId), any(UpdateUserRequest.class));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenValidationFails() throws Exception {
+        UUID userId = UUID.randomUUID();
+        String invalidPayload = """
+                {
+                  "name": "",
+                  "login": "",
+                  "address": "Rua Central"
+                }
+                """;
+
+        mockMvc.perform(put("/users/{id}", userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidPayload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Erro de validação"))
+                .andExpect(jsonPath("$.detail").exists())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(userService);
+    }
+}
