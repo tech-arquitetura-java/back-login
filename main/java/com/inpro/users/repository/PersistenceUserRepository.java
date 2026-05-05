@@ -42,6 +42,11 @@ public class PersistenceUserRepository implements UserRepository {
     }
 
     @Override
+    public List<User> findByNameContaining(String name) {
+        return jpa.findByNameContainingIgnoreCase(name).stream().map(UserMapper::toDomain).toList();
+    }
+
+    @Override
     public boolean existsByEmail(String email) {
         return jpa.existsByEmail(email);
     }
