@@ -44,6 +44,7 @@ public final class UserMapper {
         entity.setAddress(domain.getAddress());
         entity.setUserType(domain.getUserType());
         entity.setLastModifiedAt(domain.getLastModifiedAt());
+        entity.setPasswordChangedAt(domain.getPasswordChangedAt());
         return entity;
     }
 
@@ -56,7 +57,8 @@ public final class UserMapper {
                 entity.getPassword(),
                 entity.getAddress(),
                 entity.getUserType(),
-                entity.getLastModifiedAt()
+                entity.getLastModifiedAt(),
+                entity.getPasswordChangedAt()
         );
     }
 
