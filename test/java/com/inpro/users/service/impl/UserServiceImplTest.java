@@ -8,6 +8,7 @@ import com.inpro.users.domain.model.User;
 import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.dto.response.UserSearchResponseDTO;
 import com.inpro.users.repository.UserRepository;
+import com.inpro.users.util.PasswordHashUtil;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,7 +19,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -35,13 +35,13 @@ class UserServiceImplTest {
     @Mock
     private UserRepository repository;
 
-    private PasswordEncoder passwordEncoder;
+    private PasswordHashUtil passwordHashUtil;
     private UserServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        passwordEncoder = new BCryptPasswordEncoder();
-        service = new UserServiceImpl(repository, passwordEncoder);
+        passwordHashUtil = new PasswordHashUtil(new BCryptPasswordEncoder());
+        service = new UserServiceImpl(repository, passwordHashUtil);
     }
 
     @Test
@@ -59,7 +59,7 @@ class UserServiceImplTest {
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(repository).save(userCaptor.capture());
-        assertTrue(passwordEncoder.matches("Better@456", userCaptor.getValue().getPassword()));
+        assertTrue(passwordHashUtil.matches("Better@456", userCaptor.getValue().getPassword()));
         assertNotNull(userCaptor.getValue().getPasswordChangedAt());
     }
 
@@ -203,7 +203,7 @@ class UserServiceImplTest {
                 name,
                 email,
                 login,
-                passwordEncoder.encode(rawPassword),
+                passwordHashUtil.hash(rawPassword),
                 "Rua Central",
                 UserType.CUSTOMER,
                 java.time.LocalDateTime.now(),
