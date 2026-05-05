@@ -1,0 +1,9 @@
+.git
+.github
+.vscode
+target
+src
+*.iml
+*.log
+Dockerfile
+README.md
