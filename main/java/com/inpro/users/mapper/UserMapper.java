@@ -1,10 +1,10 @@
 package com.inpro.users.mapper;
 
 import com.inpro.users.domain.model.User;
-import com.inpro.users.dto.request.UserRequestDTO;
-import com.inpro.users.dto.response.UserResponse;
-import com.inpro.users.dto.response.UserSearchItemResponseDTO;
-import com.inpro.users.dto.response.UserResponseDTO;
+import com.inpro.users.dto.v1.request.UserRequestDTO;
+import com.inpro.users.dto.v1.response.UserResponse;
+import com.inpro.users.dto.v1.response.UserSearchItemResponseDTO;
+import com.inpro.users.dto.v1.response.UserResponseDTO;
 import com.inpro.users.repository.entity.UserEntity;
 
 public final class UserMapper {
