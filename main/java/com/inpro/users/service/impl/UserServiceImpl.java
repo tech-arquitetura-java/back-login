@@ -2,7 +2,10 @@ package com.inpro.users.service.impl;
 
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
+import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.model.User;
+import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
@@ -54,8 +57,29 @@ public class UserServiceImpl implements UserService {
         return UserMapper.toResponse(updatedUser);
     }
 
+    @Override
+    public void changeMyPassword(UUID userId, ChangePasswordRequest request) {
+        User user = findAuthenticatedUser(userId);
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new UnauthorizedException("Current password is incorrect");
+        }
+
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new UnprocessableOperationException("New password must be different from current password");
+        }
+
+        user.changePassword(passwordEncoder.encode(request.getNewPassword()));
+        repository.save(user);
+    }
+
     private User findExistingUser(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    private User findAuthenticatedUser(UUID id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new UnauthorizedException("Authenticated user not found"));
     }
 }
