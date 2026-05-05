@@ -6,7 +6,9 @@ import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.dto.request.ChangePasswordRequest;
+import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.repository.UserRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -58,6 +61,39 @@ class UserServiceImplTest {
         verify(repository).save(userCaptor.capture());
         assertTrue(passwordEncoder.matches("Better@456", userCaptor.getValue().getPassword()));
         assertNotNull(userCaptor.getValue().getPasswordChangedAt());
+    }
+
+    @Test
+    void shouldReturnUsersWhenSearchingByName() {
+        User firstUser = buildUser("Current@123");
+        User secondUser = User.restore(
+                UUID.randomUUID(),
+                "Rose Dias Silva",
+                "rose.silva@example.com",
+                "rosesilva",
+                passwordEncoder.encode("Current@123"),
+                "Rua Central",
+                UserType.CUSTOMER,
+                java.time.LocalDateTime.now(),
+                null
+        );
+
+        given(repository.findByNameContaining("rose")).willReturn(List.of(firstUser, secondUser));
+
+        List<UserResponseDTO> users = service.findByName("rose");
+
+        assertEquals(2, users.size());
+        assertEquals("Rose Dias", users.get(0).getName());
+        assertEquals("Rose Dias Silva", users.get(1).getName());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenSearchingByNameWithoutMatches() {
+        given(repository.findByNameContaining("unknown")).willReturn(List.of());
+
+        List<UserResponseDTO> users = service.findByName("unknown");
+
+        assertTrue(users.isEmpty());
     }
 
     @Test
