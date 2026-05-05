@@ -57,6 +57,12 @@ public class User {
         updateLastModified();
     }
 
+    public void changePassword(String encodedPassword) {
+        validatePassword(encodedPassword);
+        this.password = encodedPassword;
+        updateLastModified();
+    }
+
     private void validate() {
         validateEmail(email);
         validateName(name);
@@ -78,6 +84,12 @@ public class User {
     private void validateLogin(String value) {
         if (value == null || value.isBlank()) {
             throw new DomainException("Login is required");
+        }
+    }
+
+    private void validatePassword(String value) {
+        if (value == null || value.isBlank()) {
+            throw new DomainException("Password is required");
         }
     }
 
