@@ -21,7 +21,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -61,7 +60,7 @@ class UserControllerTest {
 
         given(userService.findByName("rose")).willReturn(response);
 
-        mockMvc.perform(get("/users").param("name", "rose"))
+        mockMvc.perform(get("/api/v1/users").param("name", "rose"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(2))
                 .andExpect(jsonPath("$.data.length()").value(2))
@@ -77,7 +76,7 @@ class UserControllerTest {
     void shouldReturnEmptyListWhenSearchingByNameWithoutMatches() throws Exception {
         given(userService.findByName("unknown")).willReturn(new UserSearchResponseDTO(List.of(), 0));
 
-        mockMvc.perform(get("/users").param("name", "unknown"))
+        mockMvc.perform(get("/api/v1/users").param("name", "unknown"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(0))
                 .andExpect(jsonPath("$.data.length()").value(0));
@@ -89,7 +88,7 @@ class UserControllerTest {
     void shouldReturnInternalServerErrorWhenUnexpectedExceptionOccurs() throws Exception {
         given(userService.findByName("rose")).willThrow(new RuntimeException("Database unavailable"));
 
-        mockMvc.perform(get("/users").param("name", "rose"))
+        mockMvc.perform(get("/api/v1/users").param("name", "rose"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.type").value("about:blank"))
                 .andExpect(jsonPath("$.title").value("Erro interno"))
@@ -118,7 +117,7 @@ class UserControllerTest {
 
         given(userService.updateUser(eq(userId), any(UpdateUserRequest.class))).willReturn(response);
 
-        mockMvc.perform(put("/users/{id}", userId)
+        mockMvc.perform(put("/api/v1/users/{id}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -144,7 +143,7 @@ class UserControllerTest {
         given(userService.updateUser(eq(userId), any(UpdateUserRequest.class)))
                 .willThrow(new ResourceNotFoundException("User not found"));
 
-        mockMvc.perform(put("/users/{id}", userId)
+        mockMvc.perform(put("/api/v1/users/{id}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
@@ -166,7 +165,7 @@ class UserControllerTest {
                 }
                 """;
 
-        mockMvc.perform(put("/users/{id}", userId)
+        mockMvc.perform(put("/api/v1/users/{id}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidPayload))
                 .andExpect(status().isBadRequest())
@@ -187,7 +186,7 @@ class UserControllerTest {
 
         willDoNothing().given(userService).changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -208,7 +207,7 @@ class UserControllerTest {
                 .given(userService)
                 .changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -230,7 +229,7 @@ class UserControllerTest {
                 .given(userService)
                 .changeMyPassword(eq(userId), any(ChangePasswordRequest.class));
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -251,7 +250,7 @@ class UserControllerTest {
                 }
                 """;
 
-        mockMvc.perform(patch("/users/me/password")
+        mockMvc.perform(patch("/api/v1/users/me/password")
                         .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidPayload))
@@ -269,7 +268,7 @@ class UserControllerTest {
 
         willDoNothing().given(userService).deleteUser(userId);
 
-        mockMvc.perform(delete("/users/{id}", userId))
+        mockMvc.perform(delete("/api/v1/users/{id}", userId))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 
@@ -284,7 +283,7 @@ class UserControllerTest {
                 .given(userService)
                 .deleteUser(userId);
 
-        mockMvc.perform(delete("/users/{id}", userId))
+        mockMvc.perform(delete("/api/v1/users/{id}", userId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
                 .andExpect(jsonPath("$.detail").value("User not found"))
