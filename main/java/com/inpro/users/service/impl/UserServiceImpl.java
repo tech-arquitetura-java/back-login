@@ -12,6 +12,8 @@ import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.mapper.UserMapper;
 import com.inpro.users.repository.UserRepository;
 import com.inpro.users.service.UserService;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -65,12 +67,46 @@ public class UserServiceImpl implements UserService {
             throw new UnauthorizedException("Current password is incorrect");
         }
 
-        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
-            throw new UnprocessableOperationException("New password must be different from current password");
-        }
+        validateNewPassword(request.getNewPassword(), user.getPassword());
 
         user.changePassword(passwordEncoder.encode(request.getNewPassword()));
         repository.save(user);
+    }
+
+    private void validateNewPassword(String newPassword, String currentPasswordHash) {
+        List<String> violations = new ArrayList<>();
+
+        if (passwordEncoder.matches(newPassword, currentPasswordHash)) {
+            violations.add("New password must be different from current password");
+        }
+
+        if (newPassword.length() < 8) {
+            violations.add("New password must be at least 8 characters long");
+        }
+
+        if (newPassword.chars().noneMatch(Character::isUpperCase)) {
+            violations.add("New password must contain at least one uppercase letter");
+        }
+
+        if (newPassword.chars().noneMatch(Character::isLowerCase)) {
+            violations.add("New password must contain at least one lowercase letter");
+        }
+
+        if (newPassword.chars().noneMatch(Character::isDigit)) {
+            violations.add("New password must contain at least one number");
+        }
+
+        if (newPassword.chars().noneMatch(ch -> !Character.isLetterOrDigit(ch) && !Character.isWhitespace(ch))) {
+            violations.add("New password must contain at least one special character");
+        }
+
+        if (newPassword.chars().anyMatch(Character::isWhitespace)) {
+            violations.add("New password must not contain whitespace");
+        }
+
+        if (!violations.isEmpty()) {
+            throw new UnprocessableOperationException(String.join("; ", violations));
+        }
     }
 
     private User findExistingUser(UUID id) {
