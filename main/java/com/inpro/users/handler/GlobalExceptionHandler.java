@@ -15,10 +15,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.annotation.ResponseBody;
 
-@RestControllerAdvice
+@ControllerAdvice
+@ResponseBody
 public class GlobalExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -75,6 +77,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnprocessableOperationException.class)
     public ResponseEntity<ProblemDetail> handleUnprocessableOperation(UnprocessableOperationException ex) {
         return buildProblem(HttpStatus.UNPROCESSABLE_ENTITY, "Operação inválida", ex.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
+        LOGGER.error("Unexpected error", ex);
+        return buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno", "Ocorreu um erro inesperado");
     }
 
     private ResponseEntity<ProblemDetail> buildProblem(HttpStatus status, String title, String detail) {
