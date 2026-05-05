@@ -26,6 +26,7 @@ import static org.mockito.BDDMockito.willDoNothing;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -205,5 +206,32 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.status").value(400));
 
         verifyNoInteractions(userService);
+    }
+
+    @Test
+    void shouldReturnNoContentWhenUserIsDeletedSuccessfully() throws Exception {
+        UUID userId = UUID.randomUUID();
+
+        willDoNothing().given(userService).deleteUser(userId);
+
+        mockMvc.perform(delete("/users/{id}", userId))
+                .andExpect(status().isNoContent());
+
+        verify(userService).deleteUser(userId);
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenDeletingMissingUser() throws Exception {
+        UUID userId = UUID.randomUUID();
+
+        willThrow(new ResourceNotFoundException("User not found"))
+                .given(userService)
+                .deleteUser(userId);
+
+        mockMvc.perform(delete("/users/{id}", userId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Recurso não encontrado"))
+                .andExpect(jsonPath("$.detail").value("User not found"))
+                .andExpect(jsonPath("$.status").value(404));
     }
 }
