@@ -15,6 +15,7 @@ public class User {
     private String address;
     private UserType userType;
     private LocalDateTime lastModifiedAt;
+    private LocalDateTime passwordChangedAt;
 
     public User(String name, String email, String login, String password, String address, UserType userType) {
         this.id = UUID.randomUUID();
@@ -33,7 +34,7 @@ public class User {
     }
 
     public static User restore(UUID id, String name, String email, String login, String password,
-            String address, UserType userType, LocalDateTime lastModifiedAt) {
+            String address, UserType userType, LocalDateTime lastModifiedAt, LocalDateTime passwordChangedAt) {
         User user = new User();
         user.id = id;
         user.name = name;
@@ -43,6 +44,7 @@ public class User {
         user.address = address;
         user.userType = userType;
         user.lastModifiedAt = lastModifiedAt;
+        user.passwordChangedAt = passwordChangedAt;
         user.validate();
         return user;
     }
@@ -60,6 +62,7 @@ public class User {
     public void changePassword(String encodedPassword) {
         validatePassword(encodedPassword);
         this.password = encodedPassword;
+        this.passwordChangedAt = LocalDateTime.now();
         updateLastModified();
     }
 
@@ -127,5 +130,9 @@ public class User {
 
     public LocalDateTime getLastModifiedAt() {
         return lastModifiedAt;
+    }
+
+    public LocalDateTime getPasswordChangedAt() {
+        return passwordChangedAt;
     }
 }
