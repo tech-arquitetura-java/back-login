@@ -11,6 +11,8 @@ public interface UserRepository {
 
     Optional<User> findByEmail(String email);
 
+    Optional<User> findByLogin(String login);
+
     Optional<User> findById(UUID id);
 
     void deleteById(UUID id);
