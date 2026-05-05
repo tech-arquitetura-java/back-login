@@ -1,2 +1,11 @@
 # back-login
 Projeto Backend Login
+
+## Versionamento da API
+
+A API utiliza versionamento por URL. A versão atual é exposta pelo prefixo `/api/v1`, definido nas anotações `@RequestMapping` dos controllers para manter a versão explícita no contrato HTTP.
+
+Exemplos:
+
+- `POST /api/v1/auth/login`
+- `GET /api/v1/users?name=rose`
