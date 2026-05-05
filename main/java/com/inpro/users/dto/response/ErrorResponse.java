@@ -1,6 +1,8 @@
 package com.inpro.users.dto.response;
 
+import java.time.OffsetDateTime;
+
 public record ErrorResponse(
-        String message,
-        String code
+        String erro,
+        OffsetDateTime timestamp
 ) { }
