@@ -1,5 +1,6 @@
 package com.inpro.users.controller;
 
+import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.request.UserRequestDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.service.UserService;
@@ -25,5 +26,10 @@ public class UserController {
     @GetMapping("/{id}")
     public UserResponseDTO findById(@PathVariable UUID id) {
         return service.findById(id);
+    }
+
+    @PutMapping("/{id}")
+    public UserResponseDTO update(@PathVariable UUID id, @RequestBody @Valid UpdateUserRequest request) {
+        return service.updateUser(id, request);
     }
 }
