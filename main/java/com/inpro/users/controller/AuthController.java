@@ -1,7 +1,5 @@
 package com.inpro.users.controller;
 
-import com.inpro.users.domain.exception.ResourceNotFoundException;
-import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.dto.request.LoginRequest;
 import com.inpro.users.dto.response.LoginResponse;
 import com.inpro.users.service.AuthService;
@@ -24,11 +22,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest request) {
-        try {
-            authService.authenticate(request.login(), request.password());
-            return ResponseEntity.ok(new LoginResponse("Login successful"));
-        } catch (ResourceNotFoundException | UnauthorizedException ex) {
-            throw new UnauthorizedException("Invalid login or password");
-        }
+        authService.authenticate(request.login(), request.password());
+        return ResponseEntity.ok(new LoginResponse("Login successful"));
     }
 }
