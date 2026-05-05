@@ -7,6 +7,8 @@ import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.dto.request.UpdateUserRequest;
+import com.inpro.users.dto.response.UserSearchItemResponseDTO;
+import com.inpro.users.dto.response.UserSearchResponseDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.service.UserService;
 import java.time.LocalDateTime;
@@ -49,27 +51,36 @@ class UserControllerTest {
 
     @Test
     void shouldReturnUsersWhenSearchingByName() throws Exception {
-        UserResponseDTO firstUser = buildUserResponse("Rose Dias", "rose.one@example.com", "rosedias1");
-        UserResponseDTO secondUser = buildUserResponse("Rose Dias Silva", "rose.two@example.com", "rosedias2");
+        UserSearchResponseDTO response = new UserSearchResponseDTO(
+                List.of(
+                        new UserSearchItemResponseDTO(UUID.randomUUID(), "Rose Dias", "rose.one@example.com"),
+                        new UserSearchItemResponseDTO(UUID.randomUUID(), "Rose Dias Silva", "rose.two@example.com")
+                ),
+                2
+        );
 
-        given(userService.findByName("rose")).willReturn(List.of(firstUser, secondUser));
+        given(userService.findByName("rose")).willReturn(response);
 
         mockMvc.perform(get("/users").param("name", "rose"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].name").value("Rose Dias"))
-                .andExpect(jsonPath("$[1].name").value("Rose Dias Silva"));
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].name").value("Rose Dias"))
+                .andExpect(jsonPath("$.data[0].email").value("rose.one@example.com"))
+                .andExpect(jsonPath("$.data[1].name").value("Rose Dias Silva"))
+                .andExpect(jsonPath("$.data[1].email").value("rose.two@example.com"));
 
         verify(userService).findByName("rose");
     }
 
     @Test
     void shouldReturnEmptyListWhenSearchingByNameWithoutMatches() throws Exception {
-        given(userService.findByName("unknown")).willReturn(List.of());
+        given(userService.findByName("unknown")).willReturn(new UserSearchResponseDTO(List.of(), 0));
 
         mockMvc.perform(get("/users").param("name", "unknown"))
                 .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+                .andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.data.length()").value(0));
 
         verify(userService).findByName("unknown");
     }
