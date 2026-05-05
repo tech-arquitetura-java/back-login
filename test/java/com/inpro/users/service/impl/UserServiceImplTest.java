@@ -1,0 +1,122 @@
+package com.inpro.users.service.impl;
+
+import com.inpro.users.domain.enums.UserType;
+import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.domain.exception.UnprocessableOperationException;
+import com.inpro.users.domain.model.User;
+import com.inpro.users.dto.request.ChangePasswordRequest;
+import com.inpro.users.repository.UserRepository;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceImplTest {
+
+    @Mock
+    private UserRepository repository;
+
+    private PasswordEncoder passwordEncoder;
+    private UserServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        passwordEncoder = new BCryptPasswordEncoder();
+        service = new UserServiceImpl(repository, passwordEncoder);
+    }
+
+    @Test
+    void shouldChangePasswordWhenNewPasswordMeetsAllRules() {
+        UUID userId = UUID.randomUUID();
+        User user = buildUser("Current@123");
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("Current@123");
+        request.setNewPassword("Better@456");
+
+        given(repository.findById(userId)).willReturn(Optional.of(user));
+        given(repository.save(any(User.class))).willAnswer(invocation -> invocation.getArgument(0));
+
+        assertDoesNotThrow(() -> service.changeMyPassword(userId, request));
+
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(repository).save(userCaptor.capture());
+        assertTrue(passwordEncoder.matches("Better@456", userCaptor.getValue().getPassword()));
+    }
+
+    @Test
+    void shouldThrowUnauthorizedWhenCurrentPasswordIsIncorrect() {
+        UUID userId = UUID.randomUUID();
+        User user = buildUser("Current@123");
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("Wrong@123");
+        request.setNewPassword("Better@456");
+
+        given(repository.findById(userId)).willReturn(Optional.of(user));
+
+        UnauthorizedException exception = assertThrows(UnauthorizedException.class,
+                () -> service.changeMyPassword(userId, request));
+
+        assertTrue(exception.getMessage().contains("Current password is incorrect"));
+    }
+
+    @Test
+    void shouldThrowUnprocessableWhenNewPasswordViolatesComplexityRules() {
+        UUID userId = UUID.randomUUID();
+        User user = buildUser("Current@123");
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("Current@123");
+        request.setNewPassword("short");
+
+        given(repository.findById(userId)).willReturn(Optional.of(user));
+
+        UnprocessableOperationException exception = assertThrows(UnprocessableOperationException.class,
+                () -> service.changeMyPassword(userId, request));
+
+        assertTrue(exception.getMessage().contains("at least 8 characters"));
+        assertTrue(exception.getMessage().contains("one uppercase letter"));
+        assertTrue(exception.getMessage().contains("one number"));
+        assertTrue(exception.getMessage().contains("one special character"));
+    }
+
+    @Test
+    void shouldThrowUnprocessableWhenNewPasswordMatchesCurrentPassword() {
+        UUID userId = UUID.randomUUID();
+        User user = buildUser("Current@123");
+        ChangePasswordRequest request = new ChangePasswordRequest();
+        request.setCurrentPassword("Current@123");
+        request.setNewPassword("Current@123");
+
+        given(repository.findById(userId)).willReturn(Optional.of(user));
+
+        UnprocessableOperationException exception = assertThrows(UnprocessableOperationException.class,
+                () -> service.changeMyPassword(userId, request));
+
+        assertTrue(exception.getMessage().contains("different from current password"));
+    }
+
+    private User buildUser(String rawPassword) {
+        return User.restore(
+                UUID.randomUUID(),
+                "Rose Dias",
+                "rose@example.com",
+                "rosedias",
+                passwordEncoder.encode(rawPassword),
+                "Rua Central",
+                UserType.CUSTOMER,
+                java.time.LocalDateTime.now()
+        );
+    }
+}
