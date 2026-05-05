@@ -17,6 +17,8 @@ public interface UserRepository {
 
     List<User> findAll();
 
+    List<User> findByNameContaining(String name);
+
     boolean existsByEmail(String email);
 
     boolean existsByLogin(String login);
