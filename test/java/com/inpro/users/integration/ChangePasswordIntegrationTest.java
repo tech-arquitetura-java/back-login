@@ -5,6 +5,7 @@ import com.inpro.users.domain.enums.UserType;
 import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.repository.JpaUserRepository;
 import com.inpro.users.repository.entity.UserEntity;
+import com.inpro.users.util.PasswordHashUtil;
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -14,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,7 +39,7 @@ class ChangePasswordIntegrationTest {
     private JpaUserRepository jpaUserRepository;
 
     @Autowired
-    private PasswordEncoder passwordEncoder;
+    private PasswordHashUtil passwordHashUtil;
 
     @BeforeEach
     void setUp() {
@@ -62,7 +62,7 @@ class ChangePasswordIntegrationTest {
                 .andExpect(status().isNoContent());
 
         UserEntity updatedUser = jpaUserRepository.findById(user.getId()).orElseThrow();
-        assertTrue(passwordEncoder.matches("Better@456", updatedUser.getPassword()));
+        assertTrue(passwordHashUtil.matches("Better@456", updatedUser.getPassword()));
         assertNotNull(updatedUser.getPasswordChangedAt());
         assertTrue(updatedUser.getPasswordChangedAt().isAfter(user.getLastModifiedAt())
                 || updatedUser.getPasswordChangedAt().isEqual(user.getLastModifiedAt()));
@@ -123,7 +123,7 @@ class ChangePasswordIntegrationTest {
         user.setName("Rose Dias");
         user.setEmail("rose+" + UUID.randomUUID() + "@example.com");
         user.setLogin("rosedias-" + UUID.randomUUID());
-        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setPassword(passwordHashUtil.hash(rawPassword));
         user.setAddress("Rua Central");
         user.setUserType(UserType.CUSTOMER);
         user.setLastModifiedAt(LocalDateTime.now().minusMinutes(1));
