@@ -5,18 +5,18 @@ import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.repository.UserRepository;
 import com.inpro.users.service.AuthService;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import com.inpro.users.util.PasswordHashUtil;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository repository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordHashUtil passwordHashUtil;
 
-    public AuthServiceImpl(UserRepository repository, PasswordEncoder passwordEncoder) {
+    public AuthServiceImpl(UserRepository repository, PasswordHashUtil passwordHashUtil) {
         this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordHashUtil = passwordHashUtil;
     }
 
     @Override
@@ -24,7 +24,7 @@ public class AuthServiceImpl implements AuthService {
         User user = repository.findByLogin(login)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Login not found"));
 
-        if (!passwordEncoder.matches(password, user.getPassword())) {
+        if (!passwordHashUtil.matches(password, user.getPassword())) {
             throw new SenhaInvalidaException("Password is incorrect");
         }
 
