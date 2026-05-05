@@ -6,7 +6,7 @@ import com.inpro.users.domain.exception.UnauthorizedException;
 import com.inpro.users.domain.exception.UnprocessableOperationException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.dto.request.ChangePasswordRequest;
-import com.inpro.users.dto.response.UserResponseDTO;
+import com.inpro.users.dto.response.UserSearchResponseDTO;
 import com.inpro.users.repository.UserRepository;
 import java.util.List;
 import java.util.Optional;
@@ -80,20 +80,24 @@ class UserServiceImplTest {
 
         given(repository.findByNameContaining("rose")).willReturn(List.of(firstUser, secondUser));
 
-        List<UserResponseDTO> users = service.findByName("rose");
+        UserSearchResponseDTO users = service.findByName("rose");
 
-        assertEquals(2, users.size());
-        assertEquals("Rose Dias", users.get(0).getName());
-        assertEquals("Rose Dias Silva", users.get(1).getName());
+        assertEquals(2, users.total());
+        assertEquals(2, users.data().size());
+        assertEquals("Rose Dias", users.data().get(0).name());
+        assertEquals("rose@example.com", users.data().get(0).email());
+        assertEquals("Rose Dias Silva", users.data().get(1).name());
+        assertEquals("rose.silva@example.com", users.data().get(1).email());
     }
 
     @Test
     void shouldReturnEmptyListWhenSearchingByNameWithoutMatches() {
         given(repository.findByNameContaining("unknown")).willReturn(List.of());
 
-        List<UserResponseDTO> users = service.findByName("unknown");
+        UserSearchResponseDTO users = service.findByName("unknown");
 
-        assertTrue(users.isEmpty());
+        assertEquals(0, users.total());
+        assertTrue(users.data().isEmpty());
     }
 
     @Test
