@@ -32,6 +32,11 @@ public class PersistenceUserRepository implements UserRepository {
     }
 
     @Override
+    public void deleteById(UUID id) {
+        jpa.deleteById(id);
+    }
+
+    @Override
     public List<User> findAll() {
         return jpa.findAll().stream().map(UserMapper::toDomain).toList();
     }
