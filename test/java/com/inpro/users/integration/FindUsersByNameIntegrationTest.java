@@ -57,6 +57,19 @@ class FindUsersByNameIntegrationTest {
                 .andExpect(jsonPath("$.data.length()").value(0));
     }
 
+    @Test
+    void shouldReturnUsersWhenSearchingByNameWithSpecialCharacters() throws Exception {
+        persistUser("Ana-Maria D'Avila", "ana@example.com", "anamaria");
+        persistUser("Carlos Souza", "carlos@example.com", "carlossouza");
+
+        mockMvc.perform(get("/users").param("name", "D'A"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].name").value("Ana-Maria D'Avila"))
+                .andExpect(jsonPath("$.data[0].email").value("ana@example.com"));
+    }
+
     private UserEntity persistUser(String name, String email, String login) {
         UserEntity user = new UserEntity();
         user.setId(UUID.randomUUID());
