@@ -1,4 +1,4 @@
-package com.inpro.users.service;
+package com.inpro.users.service.v1;
 
 public interface AuthService {
 
