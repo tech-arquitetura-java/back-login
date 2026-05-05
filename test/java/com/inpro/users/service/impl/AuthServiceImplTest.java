@@ -3,12 +3,12 @@ package com.inpro.users.service.impl;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.BDDMockito.given;
-
 import com.inpro.users.domain.enums.UserType;
 import com.inpro.users.domain.exception.SenhaInvalidaException;
 import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.repository.UserRepository;
+import com.inpro.users.util.PasswordHashUtil;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,7 +18,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceImplTest {
@@ -26,13 +25,13 @@ class AuthServiceImplTest {
     @Mock
     private UserRepository repository;
 
-    private PasswordEncoder passwordEncoder;
+    private PasswordHashUtil passwordHashUtil;
     private AuthServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        passwordEncoder = new BCryptPasswordEncoder();
-        service = new AuthServiceImpl(repository, passwordEncoder);
+        passwordHashUtil = new PasswordHashUtil(new BCryptPasswordEncoder());
+        service = new AuthServiceImpl(repository, passwordHashUtil);
     }
 
     @Test
@@ -74,7 +73,7 @@ class AuthServiceImplTest {
                 "Rose Dias",
                 "rose@example.com",
                 login,
-                passwordEncoder.encode(rawPassword),
+                passwordHashUtil.hash(rawPassword),
                 "Rua Central",
                 UserType.CUSTOMER,
                 LocalDateTime.now(),
