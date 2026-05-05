@@ -8,6 +8,8 @@ import com.inpro.users.domain.model.User;
 import com.inpro.users.dto.request.ChangePasswordRequest;
 import com.inpro.users.dto.request.UpdateUserRequest;
 import com.inpro.users.dto.request.UserRequestDTO;
+import com.inpro.users.dto.response.UserSearchItemResponseDTO;
+import com.inpro.users.dto.response.UserSearchResponseDTO;
 import com.inpro.users.dto.response.UserResponseDTO;
 import com.inpro.users.mapper.UserMapper;
 import com.inpro.users.repository.UserRepository;
@@ -51,10 +53,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponseDTO> findByName(String name) {
-        return repository.findByNameContaining(name).stream()
-                .map(UserMapper::toResponse)
+    public UserSearchResponseDTO findByName(String name) {
+        List<UserSearchItemResponseDTO> users = repository.findByNameContaining(name).stream()
+                .map(UserMapper::toSearchItemResponse)
                 .toList();
+
+        return new UserSearchResponseDTO(users, users.size());
     }
 
     @Override
