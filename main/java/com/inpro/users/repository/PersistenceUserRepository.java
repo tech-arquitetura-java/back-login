@@ -27,6 +27,11 @@ public class PersistenceUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByLogin(String login) {
+        return jpa.findByLogin(login).map(UserMapper::toDomain);
+    }
+
+    @Override
     public Optional<User> findById(UUID id) {
         return jpa.findById(id).map(UserMapper::toDomain);
     }
