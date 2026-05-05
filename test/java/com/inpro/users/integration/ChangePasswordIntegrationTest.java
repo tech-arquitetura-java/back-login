@@ -2,7 +2,7 @@ package com.inpro.users.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inpro.users.domain.enums.UserType;
-import com.inpro.users.dto.request.ChangePasswordRequest;
+import com.inpro.users.dto.v1.request.ChangePasswordRequest;
 import com.inpro.users.repository.JpaUserRepository;
 import com.inpro.users.repository.entity.UserEntity;
 import com.inpro.users.util.PasswordHashUtil;
