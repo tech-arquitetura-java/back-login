@@ -1,8 +1,8 @@
 package com.inpro.users.controller.v1;
 
-import com.inpro.users.dto.request.LoginRequest;
-import com.inpro.users.dto.response.LoginResponse;
-import com.inpro.users.service.AuthService;
+import com.inpro.users.dto.v1.request.LoginRequest;
+import com.inpro.users.dto.v1.response.LoginResponse;
+import com.inpro.users.service.v1.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
