@@ -5,7 +5,6 @@ import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inpro.users.domain.exception.SenhaInvalidaException;
 import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
@@ -52,12 +51,12 @@ class AuthControllerTest {
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value("Credenciais inválidas"))
-                .andExpect(jsonPath("$.timestamp").exists())
-                .andExpect(jsonPath("$.detail").doesNotExist())
-                .andExpect(jsonPath("$.title").doesNotExist());
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Não autorizado"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value("Credenciais inválidas"));
     }
 
     @Test
@@ -69,11 +68,11 @@ class AuthControllerTest {
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value("Credenciais inválidas"))
-                .andExpect(jsonPath("$.timestamp").exists())
-                .andExpect(jsonPath("$.detail").doesNotExist())
-                .andExpect(jsonPath("$.title").doesNotExist());
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Não autorizado"))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value("Credenciais inválidas"));
     }
 }
