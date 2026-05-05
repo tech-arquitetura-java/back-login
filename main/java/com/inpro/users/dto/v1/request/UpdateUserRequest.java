@@ -1,15 +1,19 @@
 package com.inpro.users.dto.v1.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
 public class UpdateUserRequest {
 
     @NotBlank
+    @Schema(example = "Rose Dias")
     private String name;
 
     @NotBlank
+    @Schema(example = "rosedias")
     private String login;
 
+    @Schema(example = "Rua Central")
     private String address;
 
     public String getName() {
