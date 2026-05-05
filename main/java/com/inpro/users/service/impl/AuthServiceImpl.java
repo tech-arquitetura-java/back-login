@@ -4,7 +4,7 @@ import com.inpro.users.domain.exception.SenhaInvalidaException;
 import com.inpro.users.domain.exception.UsuarioNaoEncontradoException;
 import com.inpro.users.domain.model.User;
 import com.inpro.users.repository.UserRepository;
-import com.inpro.users.service.AuthService;
+import com.inpro.users.service.v1.AuthService;
 import com.inpro.users.util.PasswordHashUtil;
 import org.springframework.stereotype.Service;
 
