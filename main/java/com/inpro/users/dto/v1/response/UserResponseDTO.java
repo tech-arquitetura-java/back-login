@@ -1,4 +1,4 @@
-package com.inpro.users.dto.response;
+package com.inpro.users.dto.v1.response;
 
 import com.inpro.users.domain.enums.UserType;
 import java.time.LocalDateTime;
