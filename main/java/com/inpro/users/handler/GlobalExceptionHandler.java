@@ -4,6 +4,8 @@ import com.inpro.users.domain.exception.BusinessException;
 import com.inpro.users.domain.exception.DomainException;
 import com.inpro.users.domain.exception.EmailAlreadyExistsException;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
+import com.inpro.users.domain.exception.UnauthorizedException;
+import com.inpro.users.domain.exception.UnprocessableOperationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -49,6 +51,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
         return buildProblem(HttpStatus.NOT_FOUND, "Recurso não encontrado", ex.getMessage());
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail handleUnauthorized(UnauthorizedException ex) {
+        return buildProblem(HttpStatus.UNAUTHORIZED, "Não autorizado", ex.getMessage());
+    }
+
+    @ExceptionHandler(UnprocessableOperationException.class)
+    public ProblemDetail handleUnprocessableOperation(UnprocessableOperationException ex) {
+        return buildProblem(HttpStatus.UNPROCESSABLE_ENTITY, "Operação inválida", ex.getMessage());
     }
 
     private ProblemDetail buildProblem(HttpStatus status, String title, String detail) {
