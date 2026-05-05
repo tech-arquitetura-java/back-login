@@ -1,6 +1,7 @@
 package com.inpro.users.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inpro.users.controller.v1.UserController;
 import com.inpro.users.domain.enums.UserType;
 import com.inpro.users.domain.exception.ResourceNotFoundException;
 import com.inpro.users.domain.exception.UnauthorizedException;
