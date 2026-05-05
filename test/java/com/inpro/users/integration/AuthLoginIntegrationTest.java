@@ -45,7 +45,7 @@ class AuthLoginIntegrationTest {
         persistUser("rosedias", "Password@123");
         LoginRequest request = new LoginRequest("rosedias", "Password@123");
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -56,7 +56,7 @@ class AuthLoginIntegrationTest {
     void shouldReturnUnauthorizedWhenLoginDoesNotExist() throws Exception {
         LoginRequest request = new LoginRequest("unknown", "Password@123");
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
@@ -71,7 +71,7 @@ class AuthLoginIntegrationTest {
         persistUser("rosedias", "Password@123");
         LoginRequest request = new LoginRequest("rosedias", "Wrong@123");
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
