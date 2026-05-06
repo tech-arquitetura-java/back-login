@@ -1,0 +1,1004 @@
+{
+  "info": {
+    "name": "Back Login API",
+    "description": "# Back Login API\n\nCollection para validação manual dos endpoints da API Back Login.\n\n## Objetivo\nCentralizar os testes dos contratos HTTP da versão `/api/v1`, com requests organizadas por domínio, descrições funcionais, exemplos de response e scripts básicos de validação.\n\n## Domínios\n- Auth: autenticação do usuário.\n- Users: cadastro, consulta, atualização, alteração de senha e exclusão de usuários.\n\n## Variáveis utilizadas\n- `base_url`: URL base da API. Exemplo: `http://localhost:8080/api/v1`.\n- `user_id`: UUID salvo automaticamente após criação do usuário.\n- `token`: reservado para evolução futura com JWT/Bearer Token.\n\n## Observação técnica\nNo contrato atual, o endpoint de login retorna `message: Login successful`, sem token JWT.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Pasta com requests relacionadas à autenticação do usuário.",
+      "item": [
+        {
+          "name": "Login válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Valida o login do usuário com credenciais válidas.\n\nResultado esperado: HTTP 200 com mensagem `Login successful`.\n\nObservação: este contrato ainda não retorna JWT. Quando a API evoluir para token, o script de Tests poderá salvar `token` automaticamente no Environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Login realizado com sucesso\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Login successful\");",
+                  "});",
+                  "",
+                  "// Evolução futura:",
+                  "// const json = pm.response.json();",
+                  "// if (json.token) pm.environment.set('token', json.token);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 - Credenciais válidas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Valida o login do usuário com credenciais válidas.\n\nResultado esperado: HTTP 200 com mensagem `Login successful`.\n\nObservação: este contrato ainda não retorna JWT. Quando a API evoluir para token, o script de Tests poderá salvar `token` automaticamente no Environment.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"Login successful\"\n}"
+            },
+            {
+              "name": "401 - Credenciais inválidas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Valida o login do usuário com credenciais válidas.\n\nResultado esperado: HTTP 200 com mensagem `Login successful`.\n\nObservação: este contrato ainda não retorna JWT. Quando a API evoluir para token, o script de Tests poderá salvar `token` automaticamente no Environment.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Não autorizado\",\n    \"status\": 401,\n    \"detail\": \"Credenciais inválidas\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Valida o tratamento de erro para credenciais inválidas.\n\nResultado esperado: HTTP 401 com payload padronizado em ProblemDetail.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"login\": \"rosedias\",\n    \"password\": \"senha_invalida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Erro segue ProblemDetail\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property(\"type\");",
+                  "    pm.expect(json).to.have.property(\"title\");",
+                  "    pm.expect(json).to.have.property(\"status\");",
+                  "    pm.expect(json).to.have.property(\"detail\");",
+                  "    pm.expect(json.status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 - Credenciais inválidas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Valida o tratamento de erro para credenciais inválidas.\n\nResultado esperado: HTTP 401 com payload padronizado em ProblemDetail.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"login\": \"rosedias\",\n    \"password\": \"senha_invalida\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Não autorizado\",\n    \"status\": 401,\n    \"detail\": \"Credenciais inválidas\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Pasta com requests relacionadas ao gerenciamento de usuários.",
+      "item": [
+        {
+          "name": "Criar usuário",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Cria um novo usuário com nome, e-mail, login, senha, endereço e tipo de usuário.\n\nResultado esperado: HTTP 200 com os dados do usuário criado.\n\nPós-condição: o campo `id` retornado é salvo automaticamente na variável `user_id`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Rose Dias\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\",\n    \"address\": \"Rua Central\",\n    \"userType\": \"CUSTOMER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Contrato básico do usuário criado\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property(\"id\");",
+                  "    pm.expect(json).to.have.property(\"name\");",
+                  "    pm.expect(json).to.have.property(\"email\");",
+                  "    pm.expect(json).to.have.property(\"login\");",
+                  "    pm.expect(json).to.have.property(\"userType\");",
+                  "    pm.expect(json).to.have.property(\"lastModifiedAt\");",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.environment.set(\"user_id\", json.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 - Usuário criado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                },
+                "description": "Cria um novo usuário com nome, e-mail, login, senha, endereço e tipo de usuário.\n\nResultado esperado: HTTP 200 com os dados do usuário criado.\n\nPós-condição: o campo `id` retornado é salvo automaticamente na variável `user_id`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Rose Dias\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\",\n    \"address\": \"Rua Central\",\n    \"userType\": \"CUSTOMER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"id\": \"11111111-1111-1111-1111-111111111111\",\n    \"name\": \"Rose Dias\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"address\": \"Rua Central\",\n    \"userType\": \"CUSTOMER\",\n    \"lastModifiedAt\": \"2026-05-05T10:00:00\"\n}"
+            },
+            {
+              "name": "400 - Dados inválidos",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                },
+                "description": "Cria um novo usuário com nome, e-mail, login, senha, endereço e tipo de usuário.\n\nResultado esperado: HTTP 200 com os dados do usuário criado.\n\nPós-condição: o campo `id` retornado é salvo automaticamente na variável `user_id`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Rose Dias\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\",\n    \"address\": \"Rua Central\",\n    \"userType\": \"CUSTOMER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Dados invalidos\",\n    \"status\": 400,\n    \"detail\": \"Campo obrigatorio ausente\"\n}"
+            },
+            {
+              "name": "422 - E-mail já cadastrado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                },
+                "description": "Cria um novo usuário com nome, e-mail, login, senha, endereço e tipo de usuário.\n\nResultado esperado: HTTP 200 com os dados do usuário criado.\n\nPós-condição: o campo `id` retornado é salvo automaticamente na variável `user_id`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Rose Dias\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"password\": \"Password@123\",\n    \"address\": \"Rua Central\",\n    \"userType\": \"CUSTOMER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Erro de negocio\",\n    \"status\": 422,\n    \"detail\": \"E-mail ja cadastrado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar usuário por nome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users?name=Rose",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Rose",
+                  "description": "Nome ou parte do nome do usuário."
+                }
+              ]
+            },
+            "description": "Busca usuários pelo parâmetro obrigatório `name`.\n\nResultado esperado: HTTP 200 com lista de usuários encontrados e total de registros."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response possui data e total\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property(\"data\");",
+                  "    pm.expect(json).to.have.property(\"total\");",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 - Usuários encontrados",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users?name=Rose",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "name",
+                      "value": "Rose",
+                      "description": "Nome ou parte do nome do usuário."
+                    }
+                  ]
+                },
+                "description": "Busca usuários pelo parâmetro obrigatório `name`.\n\nResultado esperado: HTTP 200 com lista de usuários encontrados e total de registros."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": \"11111111-1111-1111-1111-111111111111\",\n            \"name\": \"Rose Dias\",\n            \"email\": \"rose@example.com\"\n        }\n    ],\n    \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar usuário por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Busca um usuário pelo UUID informado na variável `user_id`.\n\nPré-condição: executar antes a request `Criar usuário` para popular `user_id`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Usuário encontrado possui id\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property(\"id\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 - Usuário encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}"
+                  ]
+                },
+                "description": "Busca um usuário pelo UUID informado na variável `user_id`.\n\nPré-condição: executar antes a request `Criar usuário` para popular `user_id`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"id\": \"11111111-1111-1111-1111-111111111111\",\n    \"name\": \"Rose Dias\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"address\": \"Rua Central\",\n    \"userType\": \"CUSTOMER\",\n    \"lastModifiedAt\": \"2026-05-05T10:00:00\"\n}"
+            },
+            {
+              "name": "404 - Usuário não encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}"
+                  ]
+                },
+                "description": "Busca um usuário pelo UUID informado na variável `user_id`.\n\nPré-condição: executar antes a request `Criar usuário` para popular `user_id`."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Recurso nao encontrado\",\n    \"status\": 404,\n    \"detail\": \"Usuario nao encontrado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar usuário",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Atualiza os dados cadastrais do usuário, exceto senha.\n\nCampos atualizáveis conforme contrato atual: `name`, `login` e `address`.\n\nPré-condição: variável `user_id` preenchida.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Rose Dias Atualizada\",\n    \"login\": \"rosedias\",\n    \"address\": \"Nova Rua Central\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Usuário atualizado\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(\"Rose Dias Atualizada\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 - Usuário atualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}"
+                  ]
+                },
+                "description": "Atualiza os dados cadastrais do usuário, exceto senha.\n\nCampos atualizáveis conforme contrato atual: `name`, `login` e `address`.\n\nPré-condição: variável `user_id` preenchida.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Rose Dias Atualizada\",\n    \"login\": \"rosedias\",\n    \"address\": \"Nova Rua Central\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"id\": \"11111111-1111-1111-1111-111111111111\",\n    \"name\": \"Rose Dias Atualizada\",\n    \"email\": \"rose@example.com\",\n    \"login\": \"rosedias\",\n    \"address\": \"Nova Rua Central\",\n    \"userType\": \"CUSTOMER\",\n    \"lastModifiedAt\": \"2026-05-05T10:00:00\"\n}"
+            },
+            {
+              "name": "404 - Usuário não encontrado",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}"
+                  ]
+                },
+                "description": "Atualiza os dados cadastrais do usuário, exceto senha.\n\nCampos atualizáveis conforme contrato atual: `name`, `login` e `address`.\n\nPré-condição: variável `user_id` preenchida.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Rose Dias Atualizada\",\n    \"login\": \"rosedias\",\n    \"address\": \"Nova Rua Central\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Recurso nao encontrado\",\n    \"status\": 404,\n    \"detail\": \"Usuario nao encontrado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Alterar própria senha",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/me/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "description": "Altera a própria senha do usuário autenticado.\n\nResultado esperado com autenticação válida: HTTP 204 sem body.\n\nNo contrato atual, como o login não retorna token, esta request pode retornar HTTP 401 caso a aplicação exija autenticação.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"currentPassword\": \"Current@123\",\n    \"newPassword\": \"Better@456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code esperado 204 ou 401\", function () {",
+                  "    pm.expect([204, 401]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 - Senha alterada",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/me/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "password"
+                  ]
+                },
+                "description": "Altera a própria senha do usuário autenticado.\n\nResultado esperado com autenticação válida: HTTP 204 sem body.\n\nNo contrato atual, como o login não retorna token, esta request pode retornar HTTP 401 caso a aplicação exija autenticação.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"currentPassword\": \"Current@123\",\n    \"newPassword\": \"Better@456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "body": ""
+            },
+            {
+              "name": "401 - Não autenticado",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/me/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "password"
+                  ]
+                },
+                "description": "Altera a própria senha do usuário autenticado.\n\nResultado esperado com autenticação válida: HTTP 204 sem body.\n\nNo contrato atual, como o login não retorna token, esta request pode retornar HTTP 401 caso a aplicação exija autenticação.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"currentPassword\": \"Current@123\",\n    \"newPassword\": \"Better@456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Nao autorizado\",\n    \"status\": 401,\n    \"detail\": \"Authentication is required\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deletar usuário",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Remove um usuário pelo UUID informado na variável `user_id`.\n\nPré-condição: variável `user_id` preenchida.\n\nResultado esperado: HTTP 204 sem body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 - Usuário removido",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}"
+                  ]
+                },
+                "description": "Remove um usuário pelo UUID informado na variável `user_id`.\n\nPré-condição: variável `user_id` preenchida.\n\nResultado esperado: HTTP 204 sem body."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/plain"
+                }
+              ],
+              "body": ""
+            },
+            {
+              "name": "404 - Usuário não encontrado",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}"
+                  ]
+                },
+                "description": "Remove um usuário pelo UUID informado na variável `user_id`.\n\nPré-condição: variável `user_id` preenchida.\n\nResultado esperado: HTTP 204 sem body."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"type\": \"about:blank\",\n    \"title\": \"Recurso nao encontrado\",\n    \"status\": 404,\n    \"detail\": \"Usuario nao encontrado\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script global da Collection.",
+          "// token JWT.",
+          "// Exemplo futuro:",
+          "// if (!pm.environment.get('token')) { ... }"
+        ]
+      }
+    }
+  ]
+}
